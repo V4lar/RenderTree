@@ -31,11 +31,15 @@ The home page is one tall track with one screen pinned inside it. Scrolling does
 
 1. Start. The three pieces of the R float apart.
 2. The first scroll assembles the R.
-3. Technology. The Block steps forward and opens into three layers: Software, Business systems, AI and automation.
-4. Growth. The Arc comes forward and sends out two rings: reach.
-5. One result. The Block and the Arc come home and the Slant drives in along its own edge.
-6. Method. The R lies down and the camera flies through the gap between its pieces, one step at a time, I to V.
-7. Contact. The R stands back up for the last word.
+3. The mark. The R turns to face you and the T lights up in the space between the shapes.
+4. Technology. The Block steps forward and opens into three layers, each with its services beside it.
+5. Growth. The Arc comes forward and sends out two rings: reach.
+6. The gap. The Block and the Arc stand apart in poor light. Technology and marketing, bought separately.
+7. One result. They come home and the Slant drives in along its own edge.
+8. Method. The R lies down and the camera flies through the gap between its pieces, one step at a time, I to V.
+9. Contact. The R stands back up for the last word.
+
+Behind the metal there is a large figure per station (01, 02, 1), the mark's own grid as faint lines, and dust in the air, so the dark is never flat.
 
 Each station has one line of text. Details live on the inner pages.
 

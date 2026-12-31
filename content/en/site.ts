@@ -27,20 +27,41 @@ export const site = {
       body: 'We build the technology and drive the growth behind ambitious businesses.',
       hint: 'Scroll to take the tour',
     },
+    mark: {
+      label: 'The mark',
+      lines: ['Two letters', 'in one mark.'],
+      body: 'Three solid shapes build the R. The space between them draws the T.',
+      notes: ['Block: technology, what everything stands on', 'Arc: growth, what people see first', 'Slant: movement, the result going forward'],
+    },
     technology: {
       label: '01 / Technology',
       lines: ['The systems', 'the business', 'runs on.'],
-      tags: ['Software', 'Business systems', 'AI and automation'],
+      tags: [
+        { name: 'Software', items: 'Custom software. Websites and web platforms. Mobile applications.' },
+        { name: 'Business systems', items: 'ERP systems. Systems integration.' },
+        { name: 'AI and automation', items: 'AI applications. Process automation.' },
+      ],
       link: { label: 'See Technology', href: '/services#technology' },
     },
     growth: {
       label: '02 / Growth',
       lines: ['How the business', 'reaches customers', 'and grows its sales.'],
-      tags: ['Strategy and brand', 'Creative and production', 'Marketing'],
+      tags: [
+        { name: 'Strategy and brand', items: 'Growth strategy. Brand building.' },
+        { name: 'Creative and production', items: 'Creative direction. Production.' },
+        { name: 'Marketing', items: 'Digital marketing. Performance campaigns.' },
+      ],
       link: { label: 'See Growth', href: '/services#growth' },
+    },
+    gap: {
+      label: 'The gap',
+      lines: ['Technology and', 'marketing are', 'bought separately.'],
+      rest: 'Nobody can say what either one returned.',
+      sides: ['The software vendor delivers a system.', 'The agency delivers a campaign.', 'The result is owned by nobody.'],
     },
     impact: {
       label: 'One result',
+      loop: ['Build', 'Launch', 'Measure', 'Improve'],
       lines: ['Every campaign lands', 'on a system we built.'],
       rest: 'Every system reports what the campaign returned.',
       promises: ['One partner', 'One measure', 'One report'],

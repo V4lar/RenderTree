@@ -100,6 +100,8 @@ function poseAt(progress: number): Omit<Pose, 'at'> {
     slant: mixPiece(a.slant, b.slant, t),
     slabs: mix(a.slabs, b.slabs, t),
     rings: mix(a.rings, b.rings, t),
+    tee: mix(a.tee, b.tee, t),
+    gloom: mix(a.gloom, b.gloom, t),
     warm: mix(a.warm, b.warm, t),
     drift: mix(a.drift, b.drift, t),
     free: mix(a.free, b.free, t),
@@ -185,6 +187,45 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
   });
 
   groups.slant.add(new THREE.Mesh(keep(extrude(slantShape(), HOME.slant[0], HOME.slant[1])), amber));
+
+  // The T that lives in the gaps (guidelines, page 3): light, sitting just inside the metal.
+  const teeMaterial = new THREE.MeshBasicMaterial({ color: 0xf5f3ee, transparent: true, opacity: 0, fog: false });
+  const teeDepth = (DEPTH - 6) * U;
+  const upright = new THREE.Mesh(keep(new THREE.BoxGeometry(5.2 * U, 100 * U, teeDepth)), teeMaterial);
+  upright.position.set(-13 * U, 0, 0);
+  const crossbar = new THREE.Mesh(keep(new THREE.BoxGeometry(24.4 * U, 5.2 * U, teeDepth)), teeMaterial);
+  crossbar.position.set(2 * U, -5 * U, 0);
+  const tee = new THREE.Group();
+  tee.add(upright, crossbar);
+  tee.visible = false;
+  rig.add(tee);
+
+  // Dust in the air. It gives the camera something to move through, so the dark is never flat.
+  const DUST = 520;
+  const dustPositions = new Float32Array(DUST * 3);
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let i = 0; i < DUST; i += 1) {
+    dustPositions[i * 3] = (random() - 0.5) * 70;
+    dustPositions[i * 3 + 1] = (random() - 0.5) * 40;
+    dustPositions[i * 3 + 2] = (random() - 0.5) * 64 - 6;
+  }
+  const dustGeometry = keep(new THREE.BufferGeometry());
+  dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+  const dustMaterial = new THREE.PointsMaterial({
+    color: 0xffd08a,
+    size: 0.085,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+  });
+  const dust = new THREE.Points(dustGeometry, dustMaterial);
+  dust.frustumCulled = false;
+  scene.add(dust);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 200);
   const target = new THREE.Vector3();
@@ -273,11 +314,19 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     const tilt = clamp01(Math.abs(state.rigRot[0]) / (Math.PI / 2));
     amber.envMapIntensity = 0.98 * (1 - 0.5 * tilt);
 
+    // The T shows only while the R is whole.
+    tee.visible = state.tee > 0.002;
+    teeMaterial.opacity = state.tee;
+
+    dust.rotation.y = seconds * 0.012 + progress * 0.9;
+    dust.position.y = Math.sin(seconds * 0.07) * 0.6;
+
     key.color.copy(coolKey).lerp(warmKey, state.warm);
     // A face leaning back catches the key light head on. Ease the light off while the R is tilted.
     key.intensity = (1.6 + state.warm * 0.7) * (1 - 0.85 * clamp01(tilt * 4));
-    renderer.toneMappingExposure = 1 + state.warm * 0.12;
-    scene.environmentRotation.set(easedY * 0.1, 0.64 + Math.sin(progress * 9) * 0.12 + easedX * 0.12, 0);
+    renderer.toneMappingExposure = (1 + state.warm * 0.12) * (1 - state.gloom * 0.5);
+    // The room leans with the R while it rises, so its faces keep the same amber they have upright.
+    scene.environmentRotation.set(state.rigRot[0] * follow + easedY * 0.1, 0.64 + Math.sin(progress * 9) * 0.12 + easedX * 0.12, 0);
 
     camera.position.set(state.cam[0], state.cam[1], state.cam[2]);
     target.set(state.look[0], state.look[1], state.look[2]);
@@ -317,6 +366,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       geometries.forEach((g) => g.dispose());
       amber.dispose();
       graphite.dispose();
+      teeMaterial.dispose();
+      dustMaterial.dispose();
       environment.dispose();
       pmrem.dispose();
       renderer.dispose();

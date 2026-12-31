@@ -16,7 +16,9 @@
 .shade,
 .tag,
 .rail,
-.hint {
+.hint,
+.grid,
+.ghost {
   display: none;
 }
 
@@ -61,6 +63,55 @@
 
 .title {
   font-size: clamp(36px, 4.6vw, 96px);
+}
+
+.rest {
+  display: block;
+  color: var(--paper-mute);
+}
+
+.notes {
+  display: grid;
+  gap: 8px;
+  margin-block-start: clamp(4px, 0.8vw, 14px);
+  color: var(--paper-dim);
+}
+
+.notes li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notes li::before {
+  content: '';
+  flex: none;
+  inline-size: 18px;
+  block-size: 1px;
+  background: var(--amber);
+}
+
+.loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--paper-dim);
+}
+
+.loop li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.loop li + li::before {
+  content: '\2192';
+  color: var(--paper-mute);
+}
+
+.loop li:nth-child(3) {
+  color: var(--amber);
 }
 
 /* Plain layout: no WebGL, or reduced motion. Every station is a normal block. */
@@ -184,7 +235,59 @@
 /* Live tour: one pinned screen, the scroll drives the scene. */
 
 :global(.tour-live) .track {
-  block-size: 920vh;
+  block-size: 1150vh;
+}
+
+/* The mark's grid, laid over the screen: stem 30, gap 6, field 56, and the 52 / 6 / 42 split. */
+:global(.tour-live) .grid {
+  display: block;
+  position: absolute;
+  inset: 0 var(--margin);
+  pointer-events: none;
+}
+
+.grid i {
+  position: absolute;
+  background: rgba(245, 243, 238, 0.055);
+}
+
+.grid i:nth-child(1) {
+  inset: 0 auto 0 32.6%;
+  inline-size: 1px;
+}
+
+.grid i:nth-child(2) {
+  inset: 0 auto 0 39.1%;
+  inline-size: 1px;
+}
+
+.grid i:nth-child(3) {
+  inset: 52% 0 auto 39.1%;
+  block-size: 1px;
+}
+
+.grid i:nth-child(4) {
+  inset: 58% 0 auto 39.1%;
+  block-size: 1px;
+}
+
+/* A large figure behind the metal */
+:global(.tour-live) .ghost {
+  display: block;
+  position: absolute;
+  inset-inline-start: 30%;
+  inset-block-start: 50%;
+  margin: 0;
+  transform: translateY(-52%);
+  color: var(--graphite);
+  font-weight: 700;
+  font-size: min(92vh, 62vw);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
 }
 
 :global(.tour-live) .stage {
@@ -258,9 +361,11 @@
 }
 
 :global(.tour-live) .tag {
-  display: flex;
+  display: grid;
+  grid-template-columns: 28px auto;
+  column-gap: 10px;
+  row-gap: 5px;
   align-items: center;
-  gap: 10px;
   position: absolute;
   inset: 0 auto auto 0;
   margin: 0;
@@ -273,9 +378,17 @@
 
 :global(.tour-live) .tag::before {
   content: '';
-  inline-size: 28px;
   block-size: 1px;
   background: var(--amber);
+}
+
+.tag small {
+  grid-column: 2;
+  max-inline-size: 15em;
+  color: var(--paper-dim);
+  font-size: clamp(11px, 0.78vw, 14px);
+  line-height: 1.35;
+  white-space: normal;
 }
 
 :global(.tour-live) .rail {
@@ -434,8 +547,19 @@
   }
 
   /* No room beside the shapes on a narrow screen: the labels move into the text. */
-  :global(.tour-live) .tag {
+  :global(.tour-live) .tag,
+  :global(.tour-live) .grid {
     display: none;
+  }
+
+  :global(.tour-live) .ghost {
+    inset-inline-start: 6%;
+    inset-block-start: 30%;
+    font-size: 96vw;
+  }
+
+  .notes li {
+    font-size: 10px;
   }
 
   :global(.tour-live) .fallbackTags {

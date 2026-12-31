@@ -127,17 +127,21 @@ export function Tour() {
           };
           const station = (name: string) => track.querySelector(`[data-station="${name}"]`) as Element;
 
-          leave(station('hero'), 0.085, 0.13);
-          enter(station('technology'), 0.165, 0.215);
-          leave(station('technology'), 0.305, 0.335);
-          enter(station('growth'), 0.365, 0.415);
-          leave(station('growth'), 0.5, 0.528);
-          enter(station('impact'), 0.575, 0.635);
-          leave(station('impact'), 0.66, 0.69);
-          enter(station('method'), 0.7, 0.725);
+          leave(station('hero'), 0.055, 0.095);
+          enter(station('mark'), 0.105, 0.14);
+          leave(station('mark'), 0.158, 0.18);
+          enter(station('technology'), 0.2, 0.245);
+          leave(station('technology'), 0.315, 0.342);
+          enter(station('growth'), 0.37, 0.415);
+          leave(station('growth'), 0.478, 0.502);
+          enter(station('gap'), 0.515, 0.555);
+          leave(station('gap'), 0.582, 0.604);
+          enter(station('impact'), 0.625, 0.67);
+          leave(station('impact'), 0.69, 0.712);
+          enter(station('method'), 0.72, 0.74);
           leave(station('method'), 0.895, 0.915);
           const steps = q<HTMLElement>('[data-step]');
-          const first = 0.725;
+          const first = 0.742;
           const each = (0.895 - first) / steps.length;
           steps.forEach((step, index) => {
             const from = first + index * each;
@@ -145,6 +149,15 @@ export function Tour() {
             leave(step, from + each * 0.8, from + each * 0.98);
           });
           enter(station('finale'), 0.95, 0.99);
+
+          // Large figures behind the metal: they drift across while their station holds.
+          q<HTMLElement>('[data-ghost]').forEach((ghost) => {
+            const [from, to] = (ghost.dataset.ghost || '0,1').split(',').map(Number);
+            const span = to - from;
+            timeline.fromTo(ghost, { xPercent: 14 }, { xPercent: -14, duration: span }, from);
+            timeline.fromTo(ghost, { autoAlpha: 0 }, { autoAlpha: 1, duration: span * 0.25, ease: 'power1.out' }, from);
+            timeline.to(ghost, { autoAlpha: 0, duration: span * 0.2, ease: 'power1.in' }, to - span * 0.2);
+          });
 
           timeline.to(q('[data-hint]'), { autoAlpha: 0, duration: 0.03 }, 0.01);
         }, track);
@@ -243,6 +256,22 @@ export function Tour() {
   return (
     <section ref={trackRef} className={s.track} data-active="0" aria-label="Tour of RenderTree">
       <div className={s.stage}>
+        {/* The page takes its proportions from the mark: stem 30, gap 6, field 56. */}
+        <div className={s.grid} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <p className={s.ghost} data-ghost="0.19,0.345" aria-hidden="true">
+          01
+        </p>
+        <p className={s.ghost} data-ghost="0.36,0.505" aria-hidden="true">
+          02
+        </p>
+        <p className={s.ghost} data-ghost="0.61,0.715" aria-hidden="true">
+          1
+        </p>
         <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />
         <div className={s.glow} data-glow aria-hidden="true" />
         <div className={s.shade} aria-hidden="true" />
@@ -263,6 +292,26 @@ export function Tour() {
           </p>
         </div>
 
+        {/* The mark */}
+        <div className={s.station} data-station="mark">
+          <p className={`label ${s.amber}`} data-soft>
+            {tour.mark.label}
+          </p>
+          <h2 className={s.title}>
+            <Lines lines={tour.mark.lines} />
+          </h2>
+          <p className={`lede ${s.body}`} data-soft>
+            {tour.mark.body}
+          </p>
+          <ul className={s.notes}>
+            {tour.mark.notes.map((note) => (
+              <li key={note} className="label" data-soft>
+                {note}
+              </li>
+            ))}
+          </ul>
+        </div>
+
         {/* 1. Technology */}
         <div className={s.station} data-station="technology">
           <p className={`label ${s.amber}`} data-soft>
@@ -273,7 +322,7 @@ export function Tour() {
           </h2>
           <ul className={s.fallbackTags}>
             {tour.technology.tags.map((tag) => (
-              <li key={tag}>{tag}</li>
+              <li key={tag.name}>{tag.name}</li>
             ))}
           </ul>
           <Link className={s.more} href={tour.technology.link.href} data-soft>
@@ -292,13 +341,31 @@ export function Tour() {
           </h2>
           <ul className={s.fallbackTags}>
             {tour.growth.tags.map((tag) => (
-              <li key={tag}>{tag}</li>
+              <li key={tag.name}>{tag.name}</li>
             ))}
           </ul>
           <Link className={s.more} href={tour.growth.link.href} data-soft>
             {tour.growth.link.label}
             <span aria-hidden="true">&rarr;</span>
           </Link>
+        </div>
+
+        {/* The gap */}
+        <div className={s.station} data-station="gap">
+          <p className={`label ${s.dim}`} data-soft>
+            {tour.gap.label}
+          </p>
+          <h2 className={s.title}>
+            <Lines lines={tour.gap.lines} />
+            <Lines lines={[tour.gap.rest]} className={s.rest} />
+          </h2>
+          <ul className={s.notes}>
+            {tour.gap.sides.map((side) => (
+              <li key={side} className="label" data-soft>
+                {side}
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* 3. One result */}
@@ -312,6 +379,13 @@ export function Tour() {
           <p className={`lede ${s.body}`} data-soft>
             {tour.impact.rest}
           </p>
+          <ol className={`label ${s.loop}`}>
+            {tour.impact.loop.map((word) => (
+              <li key={word} data-soft>
+                {word}
+              </li>
+            ))}
+          </ol>
           <ul className={s.promises}>
             {tour.impact.promises.map((promise) => (
               <li key={promise} data-soft>
@@ -375,13 +449,15 @@ export function Tour() {
 
         {/* Labels that follow the 3D layers and rings */}
         {tour.technology.tags.map((tag) => (
-          <p key={tag} className={`label ${s.tag}`} data-tag="slab" aria-hidden="true">
-            {tag}
+          <p key={tag.name} className={s.tag} data-tag="slab" aria-hidden="true">
+            <span className="label">{tag.name}</span>
+            <small>{tag.items}</small>
           </p>
         ))}
         {tour.growth.tags.map((tag) => (
-          <p key={tag} className={`label ${s.tag}`} data-tag="ring" aria-hidden="true">
-            {tag}
+          <p key={tag.name} className={s.tag} data-tag="ring" aria-hidden="true">
+            <span className="label">{tag.name}</span>
+            <small>{tag.items}</small>
           </p>
         ))}
 
