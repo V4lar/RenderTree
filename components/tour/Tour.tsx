@@ -191,6 +191,18 @@ export function Tour() {
         const slabTags = q<HTMLElement>('[data-tag="slab"]');
         const ringTags = q<HTMLElement>('[data-tag="ring"]');
         const nodeTags = q<HTMLElement>('[data-tag="node"]');
+        const pieceTags = q<HTMLElement>('[data-tag="piece"]');
+        const scanTag = track.querySelector<HTMLElement>('[data-tag="scan"]');
+        const chips = (tags: HTMLElement[], anchors: { x: number; y: number; alpha: number }[]) => {
+          tags.forEach((tag, index) => {
+            const anchor = anchors[index];
+            if (!anchor) return;
+            tag.style.opacity = anchor.alpha.toFixed(3);
+            // Keep a label on screen when its node sits past the edge (narrow phones).
+            const x = Math.min(Math.max(anchor.x, 0), window.innerWidth - tag.offsetWidth - 20);
+            tag.style.transform = `translate3d(${x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
+          });
+        };
         const glow = track.querySelector<HTMLElement>('[data-glow]');
         const place = (tags: HTMLElement[], anchors: { x: number; y: number; alpha: number }[]) => {
           tags.forEach((tag, index) => {
@@ -215,14 +227,12 @@ export function Tour() {
           const out = created.frame(time);
           place(slabTags, out.slabs);
           place(ringTags, out.rings);
-          nodeTags.forEach((tag, index) => {
-            const anchor = out.nodes[index];
-            if (!anchor) return;
-            tag.style.opacity = anchor.alpha.toFixed(3);
-            // Keep a label on screen when its node sits past the edge (narrow phones).
-            const x = Math.min(Math.max(anchor.x, 0), window.innerWidth - tag.offsetWidth - 20);
-            tag.style.transform = `translate3d(${x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
-          });
+          chips(nodeTags, out.nodes);
+          chips(pieceTags, out.pieces);
+          if (scanTag) {
+            scanTag.style.opacity = out.scan.alpha.toFixed(3);
+            scanTag.style.transform = `translate3d(${Math.max(out.scan.x, 12).toFixed(1)}px, ${out.scan.y.toFixed(1)}px, 0)`;
+          }
           if (glow) glow.style.opacity = (out.warm * 0.55).toFixed(3);
         };
         gsap.ticker.add(tick);
@@ -470,6 +480,22 @@ export function Tour() {
         {tour.hero.nodes.map((node, index) => (
           <p key={node} className={`label ${s.node} ${index === 0 ? s.root : ''}`} data-tag="node" aria-hidden="true">
             {index === 0 ? node : `<${node} />`}
+          </p>
+        ))}
+
+        {/* The line that renders it: structure above, surface below */}
+        <p className={s.scan} data-tag="scan" aria-hidden="true">
+          {tour.hero.scan.map((text) => (
+            <span key={text} className="label">
+              {text}
+            </span>
+          ))}
+        </p>
+
+        {/* One result: each piece named where it stands */}
+        {tour.impact.pieces.map((piece) => (
+          <p key={piece} className={`label ${s.node}`} data-tag="piece" aria-hidden="true">
+            {piece}
           </p>
         ))}
 

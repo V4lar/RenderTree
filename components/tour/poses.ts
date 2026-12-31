@@ -134,7 +134,7 @@ export const POSES: Pose[] = [
   // Growth: the Arc comes forward. It is what people see first.
   pose(0.42, {
     cam: [0, 0, 25],
-    rigPos: [5.6, 0, 0],
+    rigPos: [4.2, 0, 0],
     rigRot: [-0.08, -0.5, 0],
     block: growthBlock,
     arc: arcForward,
@@ -144,8 +144,8 @@ export const POSES: Pose[] = [
   // It sends out rings: reach.
   pose(0.46, {
     cam: [0, 0, 28.5],
-    rigPos: [5.6, 0, 0],
-    rigRot: [-0.1, -0.74, 0],
+    rigPos: [4.2, 0, 0],
+    rigRot: [-0.08, -0.6, 0],
     block: growthBlock,
     arc: arcForward,
     slant: growthSlant,
@@ -154,8 +154,8 @@ export const POSES: Pose[] = [
   }),
   pose(0.5, {
     cam: [0, 0, 28.5],
-    rigPos: [5.6, 0, 0],
-    rigRot: [-0.1, -0.96, 0],
+    rigPos: [4.2, 0, 0],
+    rigRot: [-0.08, -0.78, 0],
     block: growthBlock,
     arc: arcForward,
     slant: growthSlant,

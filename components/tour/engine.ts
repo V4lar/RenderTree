@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { DRAWINGS, type DrawingName } from '../drawings';
 import { POSES, type Pose, type PiecePose, type Vec } from './poses';
 
 /**
@@ -49,73 +50,20 @@ function wireframe(shape: THREE.Shape, cx: number, cy: number): THREE.EdgesGeome
   return edges;
 }
 
-// Line drawings etched on the three layers of the Block: what each layer of the work is.
-function etching(kind: 'screen' | 'table' | 'flow'): THREE.CanvasTexture {
+// A service drawing etched in ink, ready to sit on a metal face.
+function etching(name: DrawingName): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
-  canvas.height = 560;
+  canvas.height = 512;
   const c = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const drawing = DRAWINGS[name];
+  c.scale(512 / 96, 512 / 96);
   c.strokeStyle = '#0b0b0c';
   c.fillStyle = '#0b0b0c';
-  c.lineWidth = 7;
+  c.lineWidth = 2.3;
   c.lineJoin = 'miter';
-  const box = (x: number, y: number, w: number, h: number, fill = false) => (fill ? c.fillRect(x, y, w, h) : c.strokeRect(x, y, w, h));
-  const line = (x1: number, y1: number, x2: number, y2: number) => {
-    c.beginPath();
-    c.moveTo(x1, y1);
-    c.lineTo(x2, y2);
-    c.stroke();
-  };
-  box(40, 40, 432, 480);
-  if (kind === 'screen') {
-    // An application window: title bar, side menu, content.
-    line(40, 104, 472, 104);
-    [70, 100, 130].forEach((x) => box(x - 8, 64, 16, 16, true));
-    line(150, 104, 150, 520);
-    [150, 196, 242, 288].forEach((y) => box(64, y, 62, 14, true));
-    box(180, 136, 262, 96);
-    box(180, 262, 118, 110);
-    box(324, 262, 118, 110);
-    box(180, 402, 262, 20, true);
-    box(180, 446, 170, 20, true);
-  } else if (kind === 'table') {
-    // A business system: rows and columns that agree.
-    box(40, 40, 432, 76, true);
-    [116, 197, 278, 359, 440].forEach((y) => line(40, y, 472, y));
-    [148, 256, 364].forEach((x) => line(x, 116, x, 520));
-    [
-      [64, 148, 60],
-      [172, 148, 44],
-      [280, 229, 60],
-      [388, 229, 52],
-      [64, 310, 48],
-      [280, 310, 36],
-      [172, 391, 60],
-      [388, 391, 44],
-      [64, 472, 56],
-      [280, 472, 60],
-    ].forEach(([x, y, w]) => box(x, y, w, 16, true));
-  } else {
-    // Automation: work flowing from step to step, with one decision in the middle.
-    const node = (x: number, y: number, fill = false) => box(x - 44, y - 30, 88, 60, fill);
-    node(256, 110, true);
-    node(130, 280);
-    node(382, 280);
-    node(256, 450, true);
-    line(256, 140, 256, 196);
-    line(130, 196, 382, 196);
-    line(130, 196, 130, 250);
-    line(382, 196, 382, 250);
-    line(130, 310, 130, 368);
-    line(382, 310, 382, 368);
-    line(130, 368, 382, 368);
-    line(256, 368, 256, 420);
-    c.beginPath();
-    c.moveTo(240, 400);
-    c.lineTo(256, 420);
-    c.lineTo(272, 400);
-    c.stroke();
-  }
+  c.stroke(new Path2D(drawing.stroke));
+  c.fill(new Path2D(drawing.fill));
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
@@ -197,7 +145,7 @@ export type Engine = {
   setIntro: (value: number) => void;
   setPointer: (x: number, y: number) => void;
   resize: () => void;
-  frame: (seconds: number) => { slabs: Anchor[]; rings: Anchor[]; nodes: Anchor[]; warm: number };
+  frame: (seconds: number) => { slabs: Anchor[]; rings: Anchor[]; nodes: Anchor[]; pieces: Anchor[]; scan: Anchor; warm: number };
   dispose: () => void;
 };
 
@@ -302,19 +250,38 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
   // The line that does the rendering.
   const scanMaterial = new THREE.MeshBasicMaterial({ color: 0xf5f3ee, transparent: true, opacity: 0, fog: false });
-  const scan = new THREE.Mesh(keep(new THREE.BoxGeometry(30, 0.035, 0.035)), scanMaterial);
+  const scan = new THREE.Mesh(keep(new THREE.BoxGeometry(1, 0.035, 0.035)), scanMaterial);
   scene.add(scan);
 
   // What each layer of the Block is, etched on its face.
-  const etchings = (['screen', 'table', 'flow'] as const).map((kind) => etching(kind));
+  const etchings = (['software', 'systems', 'automation', 'brand', 'content', 'campaigns'] as const).map((name) => etching(name));
   const etchMaterials = etchings.map(
     (map) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, fog: false }),
   );
-  const faceGeometry = keep(new THREE.PlaneGeometry(2.5, 2.74));
+  const faceGeometry = keep(new THREE.PlaneGeometry(2.5, 2.5));
   slabs.forEach((mesh, index) => {
     const face = new THREE.Mesh(faceGeometry, etchMaterials[index]);
     face.position.set(0, 0, (DEPTH / 2 + BEVEL) * U + 0.012);
     mesh.add(face);
+  });
+
+  // Growth gets the same treatment: three plates the Arc sends out, one for each part of the work.
+  const TILE = 2.5;
+  const TILE_HOME: Vec[] = [
+    [3.7, 3.5, 1.3],
+    [5.3, 0, 1.9],
+    [3.7, -3.5, 1.3],
+  ];
+  const tileGeometry = keep(new THREE.BoxGeometry(TILE, TILE, 0.34));
+  const tileFace = keep(new THREE.PlaneGeometry(TILE - 0.34, TILE - 0.34));
+  const tiles = TILE_HOME.map((_, index) => {
+    const mesh = new THREE.Mesh(tileGeometry, amber);
+    const face = new THREE.Mesh(tileFace, etchMaterials[index + 3]);
+    face.position.set(0, 0, 0.17 + 0.012);
+    mesh.add(face);
+    mesh.visible = false;
+    groups.arc.add(mesh);
+    return mesh;
   });
 
   // The T that lives in the gaps (guidelines, page 3): light, sitting just inside the metal.
@@ -442,6 +409,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       });
       branchGeometry.attributes.position.needsUpdate = true;
     }
+    const scanHalf = 8.2 * state.rigScale * fit;
+    scan.scale.x = scanHalf * 2;
     scan.position.set(rigX, level, 3.2);
     scanMaterial.opacity = Math.sin(Math.PI * rendered) * 0.9;
     scan.visible = scanMaterial.opacity > 0.01;
@@ -464,6 +433,17 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       mesh.visible = reach >= 0.002;
       mesh.scale.setScalar(1 + k * 0.36 * reach);
       mesh.position.set(0, 0, -k * 1.5 * reach);
+    });
+
+    // And three plates travel out along the rings, turned to face the viewer.
+    const out = ease(clamp01(reach));
+    tiles.forEach((mesh, index) => {
+      const home = TILE_HOME[index];
+      mesh.visible = reach >= 0.02;
+      mesh.position.set(home[0] * out, home[1] * out, mix(0.4, home[2], out));
+      mesh.rotation.set(0, 0.34 * out, (index - 1) * -0.1 * out);
+      mesh.scale.setScalar(mix(0.3, 1, out));
+      etchMaterials[index + 3].opacity = clamp01((reach - 0.45) / 0.45) * 0.92;
     });
 
     // Faces tilted up to the ceiling catch too much light and wash out. Hold them back.
@@ -494,11 +474,21 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
     // Screen positions for the small labels that sit beside the layers and the rings.
     const slabAnchors = slabs.map((mesh) => project(mesh, [1.9, 0, 1.2], open));
-    const ringAnchors = [
-      project(groups.arc, [2.9, 1.2, 1.3], reach),
-      project(rings[0], [2.3, 2.2, 0], reach),
-      project(rings[1], [1.6, 2.6, 0], reach),
+    const ringAnchors = tiles.map((mesh) => project(mesh, [TILE / 2 + 0.25, 0, 0.2], reach));
+    // One result: each piece is named where it stands.
+    const together = clamp01((progress - 0.645) / 0.02) * clamp01((0.708 - progress) / 0.016);
+    const front = (DEPTH / 2) * U;
+    const pieceAnchors = [
+      project(groups.block, [-1.6, 3.4, front], together),
+      project(groups.arc, [-1.4, 0.6, front], together),
+      project(groups.slant, [-1.5, -0.9, front], together),
     ];
+    probe.set(rigX - scanHalf, level, 3.2).project(camera);
+    const scanAnchor: Anchor = {
+      x: (probe.x * 0.5 + 0.5) * width,
+      y: (-probe.y * 0.5 + 0.5) * height,
+      alpha: clamp01(Math.sin(Math.PI * rendered) * 2.2),
+    };
     const nodeAlpha = Math.min(1, unseen * 1.6);
     const nodeAnchors = [
       project(rig, ROOT, nodeAlpha),
@@ -506,7 +496,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       project(groups.arc, [0, 0, 0], nodeAlpha),
       project(groups.slant, [0, 0, 0], nodeAlpha),
     ];
-    return { slabs: slabAnchors, rings: ringAnchors, nodes: nodeAnchors, warm: state.warm };
+    return { slabs: slabAnchors, rings: ringAnchors, nodes: nodeAnchors, pieces: pieceAnchors, scan: scanAnchor, warm: state.warm };
   }
 
   resize();

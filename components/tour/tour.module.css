@@ -16,6 +16,7 @@
 .shade,
 .tag,
 .node,
+.scan,
 .rail,
 .hint,
 .grid,
@@ -320,6 +321,30 @@
   background: var(--amber);
   color: var(--ink);
   border-color: var(--amber);
+}
+
+/* The two words that ride the rendering line: structure above it, surface below it */
+:global(.tour-live) .scan {
+  display: grid;
+  gap: 14px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: -1.75em 0 0 10px;
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+:global(.tour-live) .scan span {
+  padding: 3px 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:global(.tour-live) .scan span:last-child {
+  background: var(--amber);
+  color: var(--ink);
 }
 
 /* A large figure behind the metal */

@@ -1,15 +1,52 @@
 import Link from 'next/link';
 import { Footer } from '@/components/Footer';
+import { Drawing } from '@/components/Drawing';
+import type { DrawingName } from '@/components/drawings';
 import { Tour } from '@/components/tour/Tour';
 import { site } from '@/content/en/site';
 import s from './home.module.css';
 
 export default function HomePage() {
-  const { after } = site;
+  const { after, sides } = site;
   return (
     <>
       <main id="main">
         <Tour />
+
+        {/* The two sides, side by side and at the same weight. */}
+        <section className={s.sides} aria-labelledby="sides-title">
+          <p className={`label ${s.dim}`} data-reveal="rise">
+            {sides.label}
+          </p>
+          <h2 id="sides-title" className={`headline ${s.sidesTitle}`} data-reveal="rise">
+            {sides.title}
+          </h2>
+          <div className={s.columns}>
+            {sides.columns.map((column) => (
+              <article key={column.name} className={s.column}>
+                <header className={s.columnHead} data-reveal="rise">
+                  <span className={`label ${s.amber}`}>{column.number}</span>
+                  <h3 className={s.columnName}>{column.name}</h3>
+                  <p className={s.columnBody}>{column.body}</p>
+                </header>
+                <ul className={s.rows} data-reveal-group>
+                  {column.rows.map((row) => (
+                    <li key={row.name} className={s.row}>
+                      <Drawing name={row.drawing as DrawingName} className={s.drawing} />
+                      <div>
+                        <p className={s.rowName}>{row.name}</p>
+                        <p className={s.rowItems}>{row.items}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <Link href={column.link.href} className={s.columnLink}>
+                  {column.link.label} <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
 
         {/* After the tour: the way into the rest of the site. */}
         <section className={s.after} aria-labelledby="after-title">

@@ -1,3 +1,134 @@
+/* Two sides: Technology and Growth in two equal columns, on ink, straight after the tour. */
+.sides {
+  position: relative;
+  z-index: 2;
+  padding: var(--section) var(--margin);
+  background: var(--ink);
+  color: var(--paper);
+  border-block-start: 1px solid var(--rule-on-ink);
+}
+
+.dim {
+  color: var(--paper-mute);
+}
+
+.amber {
+  color: var(--amber);
+}
+
+.sidesTitle {
+  max-inline-size: 17em;
+  margin-block: clamp(16px, 2vw, 36px) clamp(48px, 6vw, 110px);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block-start: 1px solid var(--paper);
+}
+
+.column {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-block-start: clamp(22px, 2.4vw, 44px);
+}
+
+.column:first-child {
+  padding-inline-end: clamp(20px, 3vw, 60px);
+  border-inline-end: 1px solid var(--rule-on-ink);
+}
+
+.column:last-child {
+  padding-inline-start: clamp(20px, 3vw, 60px);
+}
+
+.columnHead {
+  display: grid;
+  gap: 12px;
+  min-block-size: clamp(150px, 13vw, 250px);
+  align-content: start;
+}
+
+.columnName {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(40px, 5.4vw, 108px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.columnBody {
+  margin: 0;
+  max-inline-size: 22em;
+  color: var(--paper-dim);
+}
+
+.rows {
+  border-block-start: 1px solid var(--rule-on-ink);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: clamp(56px, 5.4vw, 104px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 2vw, 40px);
+  padding-block: clamp(18px, 1.9vw, 34px);
+  border-block-end: 1px solid var(--rule-on-ink);
+}
+
+.drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  color: var(--amber);
+}
+
+.rowName {
+  margin: 0 0 6px;
+  font-weight: 600;
+  font-size: clamp(19px, 1.7vw, 34px);
+  letter-spacing: -0.02em;
+}
+
+.rowItems {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: clamp(14px, 1vw, 19px);
+  line-height: 1.45;
+}
+
+.columnLink {
+  display: inline-flex;
+  gap: 10px;
+  margin-block-start: clamp(22px, 2.4vw, 44px);
+  font-weight: 600;
+  justify-self: start;
+  border-block-end: 1px solid var(--amber);
+  padding-block-end: 4px;
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .column:first-child {
+    padding-inline-end: 0;
+    padding-block-end: 44px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--paper);
+  }
+
+  .column:last-child {
+    padding-inline-start: 0;
+  }
+
+  .columnHead {
+    min-block-size: 0;
+    margin-block-end: 22px;
+  }
+}
+
 .after {
   position: relative;
   z-index: 2;

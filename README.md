@@ -18,7 +18,7 @@ Then open http://localhost:3000. `npm run build` makes the production build.
 
 ## Pages
 
-- `/` Home. The tour.
+- `/` Home. The tour, then the two sides (Technology and Growth) in two equal columns.
 - `/services` Technology and Growth in detail, how the two connect, a worked example, the method.
 - `/company` The idea, the gap, who we work with, the two founders.
 - `/contact` Two phone lines and what happens after the first call.
@@ -30,18 +30,20 @@ An Articles page is planned. It waits for the correct Medium account.
 The home page is one tall track with one screen pinned inside it. Scrolling does not move down a page. It moves one continuous 3D scene, with no cuts:
 
 1. Start. The R is a wireframe: three pieces of bare structure hanging from a tree of nodes. This is the render tree, the unseen.
-2. The first scroll renders it. A line rises through the pieces and turns structure into metal while they close into the R.
+2. The first scroll renders it. A line rises through the pieces and turns structure into metal while they close into the R. Two words ride the line: unseen, what we build, above it; seen, what we grow, below it.
 3. The mark. The R turns to face you and the T lights up in the space between the shapes.
 4. Technology. The Block steps forward and opens into three layers. Each layer has a drawing etched on it (an application window, a table, an automation flow) and its services beside it.
-5. Growth. The Arc comes forward and sends out two rings: reach.
+5. Growth. The Arc comes forward and sends out two rings and three plates. Each plate has a drawing etched on it (a brand sheet, a video edit, a campaign chart) and its services beside it. Same treatment as Technology, on purpose.
 6. The gap. The Block and the Arc stand apart in poor light. Technology and marketing, bought separately.
-7. One result. They come home and the Slant drives in along its own edge.
+7. One result. They come home and the Slant drives in along its own edge. Each piece is named where it stands: the system, the campaign, the report.
 8. Method. The R lies down and the camera flies through the gap between its pieces, one step at a time, I to V.
 9. Contact. The R stands back up for the last word.
 
 Behind the metal there is a large figure per station (01, 02, 1), the mark's own grid as faint lines, and dust in the air, so the dark is never flat.
 
 Each station has one line of text. Details live on the inner pages.
+
+The six drawings live in `components/drawings.ts` as plain path data on a 96 grid. The tour etches them on the metal and the pages draw them as SVG (`components/Drawing.tsx`), so both sides of the company share one set. Rule for any change: Technology and Growth get the same weight. Three drawings each, the same size, the same place in the layout.
 
 Where things are:
 

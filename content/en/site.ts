@@ -30,6 +30,7 @@ export const site = {
         { name: 'Growth', items: 'Brand. Content. Campaigns.' },
       ],
       nodes: ['RenderTree', 'block', 'arc', 'slant'],
+      scan: ['Unseen: what we build', 'Seen: what we grow'],
       hint: 'Scroll to render it',
     },
     mark: {
@@ -70,6 +71,7 @@ export const site = {
       lines: ['Every campaign lands', 'on a system we built.'],
       rest: 'Every system reports what the campaign returned.',
       promises: ['One partner', 'One measure', 'One report'],
+      pieces: ['Technology: the system', 'Growth: the campaign', 'The result: one report'],
     },
     method: {
       label: 'How an engagement runs',
@@ -86,6 +88,35 @@ export const site = {
       lines: ['Tell us what', 'needs to grow.'],
       cta: { label: 'Start the conversation', href: '/contact' },
     },
+  },
+
+  sides: {
+    label: 'Two sides',
+    title: 'Technology builds it. Growth brings the customers to it.',
+    columns: [
+      {
+        number: '01',
+        name: 'Technology',
+        body: 'The systems the business runs on.',
+        rows: [
+          { drawing: 'software', name: 'Software', items: 'Custom software. Websites and web platforms. Mobile applications.' },
+          { drawing: 'systems', name: 'Business systems', items: 'ERP systems. Systems integration.' },
+          { drawing: 'automation', name: 'AI and automation', items: 'AI applications. Process automation.' },
+        ],
+        link: { label: 'See Technology', href: '/services#technology' },
+      },
+      {
+        number: '02',
+        name: 'Growth',
+        body: 'How the business reaches customers and grows its sales.',
+        rows: [
+          { drawing: 'brand', name: 'Strategy and brand', items: 'Growth strategy. Brand building.' },
+          { drawing: 'content', name: 'Creative and production', items: 'Creative direction. Production.' },
+          { drawing: 'campaigns', name: 'Marketing', items: 'Digital marketing. Performance campaigns.' },
+        ],
+        link: { label: 'See Growth', href: '/services#growth' },
+      },
+    ],
   },
 
   after: {
