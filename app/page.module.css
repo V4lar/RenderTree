@@ -56,7 +56,53 @@
   margin-block-start: clamp(20px, 2.4vw, 48px);
 }
 
+.splitSide {
+  display: grid;
+  justify-items: start;
+  gap: clamp(24px, 2.6vw, 52px);
+}
+
 /* 1. Hero */
+
+.heroTrack {
+  background: var(--ink);
+}
+
+.fill {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Slots: where the R, or one piece of it, docks. */
+
+.slot {
+  flex: none;
+}
+
+.slotBlock {
+  aspect-ratio: 30 / 100;
+}
+
+.slotArc {
+  aspect-ratio: 52 / 52;
+}
+
+.slotSlant {
+  aspect-ratio: 56 / 42;
+  block-size: clamp(120px, 15vw, 300px);
+}
+
+.slotMark {
+  aspect-ratio: 92 / 100;
+  block-size: clamp(120px, 14vw, 280px);
+}
+
+.slotContact {
+  aspect-ratio: 92 / 100;
+  block-size: min(62svh, 34vw);
+  justify-self: end;
+}
 
 .hero {
   display: grid;
@@ -167,7 +213,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(72px, 12vw, 240px);
+  gap: clamp(28px, 3vw, 60px);
   padding: clamp(24px, 2.4vw, 48px);
   background: var(--ink);
   color: var(--paper);
@@ -179,6 +225,11 @@
   font-size: clamp(96px, 12vw, 240px);
   line-height: 0.8;
   letter-spacing: -0.05em;
+}
+
+.slotStem {
+  align-self: flex-end;
+  block-size: clamp(96px, 11vw, 220px);
 }
 
 .stemTitle {
@@ -255,9 +306,16 @@
   color: var(--amber);
 }
 
-.statement {
-  max-inline-size: 17em;
+.statementRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--margin);
   margin-block-start: clamp(20px, 2.4vw, 48px);
+}
+
+.statement {
+  max-inline-size: 13.5em;
 }
 
 .loop {
@@ -389,21 +447,23 @@
 
 .contactBody {
   display: grid;
-  grid-template-columns: minmax(0, 56fr) minmax(0, 36fr);
-  column-gap: 6.5%;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--margin);
+  align-items: center;
 }
 
 .contactTitle {
   max-inline-size: 9em;
   margin-block-end: 0.3em;
-  font-size: clamp(46px, 7.2vw, 148px);
-  line-height: 0.94;
+  font-size: clamp(44px, 5.6vw, 116px);
+  line-height: 0.96;
 }
 
 .phones {
   display: grid;
-  gap: clamp(20px, 2vw, 40px);
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: var(--gutter) clamp(32px, 4vw, 80px);
+  margin-block-start: clamp(32px, 3.6vw, 72px);
 }
 
 .phones li {
@@ -432,6 +492,20 @@
   margin-block-start: clamp(56px, 7vw, 140px);
   padding-block-start: clamp(20px, 2vw, 40px);
   border-block-start: 1px solid var(--rule-on-ink);
+}
+
+/* Wide screens: the hero holds still while the first scroll assembles the R. */
+
+@media (min-width: 761px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .heroTrack {
+    block-size: 185svh;
+  }
+
+  .hero {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100svh;
+  }
 }
 
 /* Narrow screens: one column, same order, same rules. */
@@ -486,7 +560,11 @@
   }
 
   .stem {
-    gap: clamp(56px, 16vw, 96px);
+    gap: clamp(24px, 7vw, 40px);
+  }
+
+  .slotStem {
+    block-size: clamp(72px, 22vw, 110px);
   }
 
   .loop {
@@ -506,7 +584,30 @@
     font-size: clamp(56px, 18vw, 96px);
   }
 
+  .phones {
+    grid-template-columns: 1fr;
+  }
+
   .phones a {
     font-size: clamp(26px, 7.4vw, 40px);
+  }
+
+  .statementRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .slotSlant {
+    block-size: clamp(88px, 28vw, 140px);
+  }
+
+  .slotMark {
+    block-size: clamp(96px, 30vw, 150px);
+  }
+
+  .slotContact {
+    order: -1;
+    justify-self: start;
+    block-size: min(34svh, 56vw);
   }
 }

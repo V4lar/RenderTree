@@ -46,3 +46,26 @@ export function Logo({
     </svg>
   );
 }
+
+const PIECE = {
+  block: { d: BLOCK, box: '0 0 30 100' },
+  arc: { d: ARC, box: '36 0 52 52' },
+  slant: { d: SLANT, box: '36 58 56 42' },
+} as const;
+
+/** One piece of the mark on its own, as graphic language. Never a substitute for the logo. */
+export function Piece({
+  name,
+  tone = 'amber',
+  className,
+}: {
+  name: keyof typeof PIECE;
+  tone?: Tone;
+  className?: string;
+}) {
+  return (
+    <svg className={className} viewBox={PIECE[name].box} aria-hidden="true" fill={fill[tone]}>
+      <path d={PIECE[name].d} />
+    </svg>
+  );
+}

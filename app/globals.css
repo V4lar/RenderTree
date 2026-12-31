@@ -136,3 +136,28 @@ svg {
 .skip:focus {
   top: 12px;
 }
+
+/* Motion layer */
+
+/* The metallic R is drawn on one fixed canvas above the page. It never takes pointer events. */
+.r-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  inline-size: 100vw;
+  block-size: 100vh;
+  block-size: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* When the 3D R is live, the flat pieces in the slots step aside but keep their space. */
+.r-live [data-r-flat] {
+  visibility: hidden;
+}
+
+/* Hero elements wait for the intro. The class is set before first paint and removed if motion never starts. */
+.js-motion [data-intro] {
+  visibility: hidden;
+}
