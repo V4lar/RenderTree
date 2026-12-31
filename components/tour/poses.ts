@@ -23,6 +23,7 @@ export type Pose = {
   slant: PiecePose;
   slabs: number; // 0 to 1: the Block opens into three layers
   rings: number; // 0 to 1: the Arc sends out two rings
+  render: number; // 0: a wireframe tree, the unseen. 1: solid metal, the seen.
   tee: number; // 0 to 1: the T lights up in the gaps
   gloom: number; // 0 to 1: the light drops
   warm: number; // 0 to 1: light warmth
@@ -43,6 +44,7 @@ const base: Omit<Pose, 'at'> = {
   slant: home,
   slabs: 0,
   rings: 0,
+  render: 1,
   tee: 0,
   gloom: 0,
   warm: 0,
@@ -80,8 +82,18 @@ export const POSES: Pose[] = [
     arc: { p: [1.0, 1.3, 2.6], r: [-0.55, -0.9, 0.4], s: 1 },
     slant: { p: [1.7, -1.3, -2], r: [0.65, 0.6, -0.55], s: 1 },
     drift: 1,
+    render: 0,
   }),
-  // The first scroll assembles the R.
+  // The first scroll renders it: structure becomes metal from the ground up, while the pieces close in.
+  pose(0.022, {
+    cam: [0, 0, 27.6],
+    rigRot: [0, -0.37, 0],
+    block: { p: [-1.8, 0.7, -3.8], r: [0.3, 0.76, 0.21], s: 1 },
+    arc: { p: [0.75, 1.0, 2.0], r: [-0.42, -0.68, 0.3], s: 1 },
+    slant: { p: [1.3, -1.0, -1.5], r: [0.5, 0.45, -0.42], s: 1 },
+    drift: 0.8,
+    render: 0,
+  }),
   pose(0.08, { rigRot: [0, -0.46, 0] }),
 
   // The mark: it turns to face you, and the T lights up in the space between the shapes.
@@ -94,7 +106,7 @@ export const POSES: Pose[] = [
   pose(0.25, {
     cam: [0, 0.4, 27],
     rigPos: [5.2, 0, 0],
-    rigRot: [0.1, 0.72, 0],
+    rigRot: [0.08, 0.5, 0],
     block: blockForward,
     arc: techArc,
     slant: techSlant,
@@ -103,7 +115,7 @@ export const POSES: Pose[] = [
   pose(0.29, {
     cam: [0, 0.8, 28],
     rigPos: [5.2, 0, 0],
-    rigRot: [0.16, 1.0, 0],
+    rigRot: [0.12, 0.62, 0],
     block: blockForward,
     arc: techArc,
     slant: techSlant,
@@ -112,7 +124,7 @@ export const POSES: Pose[] = [
   pose(0.34, {
     cam: [0, 0.8, 28],
     rigPos: [5.2, 0, 0],
-    rigRot: [0.16, 1.26, 0],
+    rigRot: [0.12, 0.82, 0],
     block: blockForward,
     arc: techArc,
     slant: techSlant,

@@ -29,10 +29,10 @@ An Articles page is planned. It waits for the correct Medium account.
 
 The home page is one tall track with one screen pinned inside it. Scrolling does not move down a page. It moves one continuous 3D scene, with no cuts:
 
-1. Start. The three pieces of the R float apart.
-2. The first scroll assembles the R.
+1. Start. The R is a wireframe: three pieces of bare structure hanging from a tree of nodes. This is the render tree, the unseen.
+2. The first scroll renders it. A line rises through the pieces and turns structure into metal while they close into the R.
 3. The mark. The R turns to face you and the T lights up in the space between the shapes.
-4. Technology. The Block steps forward and opens into three layers, each with its services beside it.
+4. Technology. The Block steps forward and opens into three layers. Each layer has a drawing etched on it (an application window, a table, an automation flow) and its services beside it.
 5. Growth. The Arc comes forward and sends out two rings: reach.
 6. The gap. The Block and the Arc stand apart in poor light. Technology and marketing, bought separately.
 7. One result. They come home and the Slant drives in along its own edge.

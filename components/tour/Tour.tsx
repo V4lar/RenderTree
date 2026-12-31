@@ -190,6 +190,7 @@ export function Tour() {
         // Labels that sit beside the layers and the rings follow the 3D scene.
         const slabTags = q<HTMLElement>('[data-tag="slab"]');
         const ringTags = q<HTMLElement>('[data-tag="ring"]');
+        const nodeTags = q<HTMLElement>('[data-tag="node"]');
         const glow = track.querySelector<HTMLElement>('[data-glow]');
         const place = (tags: HTMLElement[], anchors: { x: number; y: number; alpha: number }[]) => {
           tags.forEach((tag, index) => {
@@ -197,7 +198,9 @@ export function Tour() {
             if (!anchor) return;
             const alpha = Math.max(0, (anchor.alpha - 0.45) / 0.55);
             tag.style.opacity = alpha.toFixed(3);
-            tag.style.transform = `translate3d(${anchor.x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
+            // Keep a label on screen when its node sits past the edge (narrow phones).
+            const x = Math.min(Math.max(anchor.x, 0), window.innerWidth - tag.offsetWidth - 20);
+            tag.style.transform = `translate3d(${x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
           });
         };
 
@@ -212,6 +215,14 @@ export function Tour() {
           const out = created.frame(time);
           place(slabTags, out.slabs);
           place(ringTags, out.rings);
+          nodeTags.forEach((tag, index) => {
+            const anchor = out.nodes[index];
+            if (!anchor) return;
+            tag.style.opacity = anchor.alpha.toFixed(3);
+            // Keep a label on screen when its node sits past the edge (narrow phones).
+            const x = Math.min(Math.max(anchor.x, 0), window.innerWidth - tag.offsetWidth - 20);
+            tag.style.transform = `translate3d(${x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
+          });
           if (glow) glow.style.opacity = (out.warm * 0.55).toFixed(3);
         };
         gsap.ticker.add(tick);
@@ -290,6 +301,14 @@ export function Tour() {
           <p className={`lede ${s.body}`} data-intro data-soft>
             {tour.hero.body}
           </p>
+          <dl className={s.lists} data-intro>
+            {tour.hero.lists.map((list) => (
+              <div key={list.name} data-soft>
+                <dt className="label">{list.name}</dt>
+                <dd>{list.items}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {/* The mark */}
@@ -446,6 +465,13 @@ export function Tour() {
             ))}
           </ul>
         </div>
+
+        {/* The tree, while the R is still structure */}
+        {tour.hero.nodes.map((node, index) => (
+          <p key={node} className={`label ${s.node} ${index === 0 ? s.root : ''}`} data-tag="node" aria-hidden="true">
+            {index === 0 ? node : `<${node} />`}
+          </p>
+        ))}
 
         {/* Labels that follow the 3D layers and rings */}
         {tour.technology.tags.map((tag) => (

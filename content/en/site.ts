@@ -25,7 +25,12 @@ export const site = {
       label: 'A Technology & Growth Company',
       lines: ['Build the unseen.', 'Grow the seen.'],
       body: 'We build the technology and drive the growth behind ambitious businesses.',
-      hint: 'Scroll to take the tour',
+      lists: [
+        { name: 'Technology', items: 'Software. Business systems. AI and automation.' },
+        { name: 'Growth', items: 'Brand. Content. Campaigns.' },
+      ],
+      nodes: ['RenderTree', 'block', 'arc', 'slant'],
+      hint: 'Scroll to render it',
     },
     mark: {
       label: 'The mark',
