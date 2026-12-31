@@ -1,0 +1,20 @@
+{
+  "source": "Brand Guidelines v1.1, pages 7 and 8. Screen values only.",
+  "colours": {
+    "amber":    { "hex": "#FFB000", "rgb": [255, 176, 0],   "use": "The signal colour. On ink, or as a surface. Never as text on paper." },
+    "ink":      { "hex": "#0B0B0C", "rgb": [11, 11, 12],    "use": "Text, dark surfaces" },
+    "graphite": { "hex": "#1E1F22", "rgb": [30, 31, 34],    "use": "Panels on ink" },
+    "slate":    { "hex": "#6B6E75", "rgb": [107, 110, 117], "use": "Secondary text" },
+    "fog":      { "hex": "#DAD7CF", "rgb": [218, 215, 207], "use": "Lines, quiet fills" },
+    "paper":    { "hex": "#F5F3EE", "rgb": [245, 243, 238], "use": "Light surfaces" }
+  },
+  "modes": {
+    "formal":   { "proportion": { "ink": 62, "paper": 30, "amber": 8 },  "rule": "Black leads. Amber appears once, as a signal.", "useFor": "proposals, contracts, reports, the website, product screens, stationery" },
+    "campaign": { "proportion": { "amber": 60, "ink": 30, "paper": 10 }, "rule": "Amber floods the surface. Ink carries the message.", "useFor": "social posts, events, outdoor, covers, launch material" }
+  },
+  "contrast": {
+    "inkOnAmber": "10.7:1, allowed",
+    "slateOnPaper": "4.6:1, allowed for small text",
+    "amberOnPaper": "1.7:1, never use"
+  }
+}

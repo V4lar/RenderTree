@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.vercel
+.DS_Store
+Thumbs.db
+
+# Brand PDFs stay out of the public repo until the founders decide otherwise
+brand/guidelines/*.pdf
