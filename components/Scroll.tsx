@@ -109,7 +109,8 @@ export function Scroll() {
             duration: 1,
             ease: 'power3.out',
             delay: element.hasAttribute('data-first') ? 0.45 : 0,
-            scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+            // What a page opens with always arrives, even when it sits at the very foot of the first screen.
+            scrollTrigger: { trigger: element, start: element.hasAttribute('data-first') ? 'top 130%' : 'top 90%', once: true },
           },
         );
       });

@@ -145,6 +145,7 @@ export type Engine = {
   setIntro: (value: number) => void;
   setPointer: (x: number, y: number) => void;
   resize: () => void;
+  pick: (clientX: number, clientY: number) => { kind: 'slab' | 'tile'; index: number } | null;
   frame: (seconds: number) => { slabs: Anchor[]; rings: Anchor[]; nodes: Anchor[]; pieces: Anchor[]; scan: Anchor; warm: number };
   dispose: () => void;
 };
@@ -329,6 +330,11 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
   let width = 1;
   let height = 1;
+  // How far the layers and the plates are out, as of the last frame. Only what is out can be picked.
+  let opened = 0;
+  let reached = 0;
+  const ray = new THREE.Raycaster();
+  const pointerAt = new THREE.Vector2();
   let progress = 0;
   let intro = 1;
   let pointerX = 0;
@@ -417,6 +423,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
     // Technology: the solid Block hands over to its three layers as they separate.
     const open = state.slabs;
+    opened = open;
     blockSolid.visible = open < 0.002;
     slabs.forEach((mesh, index) => {
       const i = index - 1;
@@ -428,6 +435,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
     // Growth: two rings grow out from behind the Arc.
     const reach = state.rings;
+    reached = reach;
     rings.forEach((mesh, index) => {
       const k = index + 1;
       mesh.visible = reach >= 0.002;
@@ -508,6 +516,20 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     },
     setIntro(value) {
       intro = value;
+    },
+    pick(clientX, clientY) {
+      const box = canvas.getBoundingClientRect();
+      pointerAt.set(((clientX - box.left) / box.width) * 2 - 1, -((clientY - box.top) / box.height) * 2 + 1);
+      ray.setFromCamera(pointerAt, camera);
+      if (opened > 0.6) {
+        const hit = ray.intersectObjects(slabs, false)[0];
+        if (hit) return { kind: 'slab', index: slabs.indexOf(hit.object as (typeof slabs)[number]) };
+      }
+      if (reached > 0.6) {
+        const hit = ray.intersectObjects(tiles, false)[0];
+        if (hit) return { kind: 'tile', index: tiles.indexOf(hit.object as (typeof tiles)[number]) };
+      }
+      return null;
     },
     setPointer(x, y) {
       pointerX = x;

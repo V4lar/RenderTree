@@ -1,0 +1,292 @@
+/* The tour of one service. Stacked and fully drawn by default; a pinned route when the script adds .live. */
+
+.track {
+  --p: 1;
+  --o: 0;
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.stage {
+  position: relative;
+}
+
+.heading {
+  padding: clamp(40px, 5vw, 80px) var(--margin) 0;
+  color: var(--amber);
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 52fr);
+  column-gap: 6%;
+  align-items: center;
+  padding: clamp(40px, 6vw, 110px) var(--margin);
+  border-block-end: 1px solid var(--rule-on-ink);
+}
+
+.ghost,
+.route,
+.station,
+.hint {
+  display: none;
+}
+
+.words {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: clamp(12px, 1.4vw, 26px);
+}
+
+.count {
+  color: var(--amber);
+}
+
+.title {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(44px, 7.4vw, 152px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.body {
+  margin: 0;
+  max-inline-size: 19em;
+  color: var(--paper-dim);
+  font-size: clamp(18px, 1.7vw, 34px);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.scene {
+  position: relative;
+}
+
+.sceneSvg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 62vh;
+  overflow: visible;
+}
+
+/* ---- The shapes. --d is how far this one shape has come, from its own start time. */
+
+.stroke,
+.fill,
+.bar,
+.text,
+.big {
+  --d: clamp(0, calc((var(--p) - var(--a)) / 0.22), 1);
+}
+
+.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc((1 - var(--d)) * 1px);
+}
+
+.fill {
+  fill: currentColor;
+  opacity: var(--d);
+}
+
+.bar {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--d));
+}
+
+.text {
+  fill: currentColor;
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+  opacity: var(--d);
+}
+
+.big {
+  fill: currentColor;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  opacity: var(--d);
+}
+
+.paper {
+  color: var(--paper);
+}
+
+.dim {
+  color: rgba(245, 243, 238, 0.34);
+}
+
+.amber {
+  color: var(--amber);
+}
+
+/* ---- Live: one screen, pinned, and a route that runs through it */
+
+.live {
+  block-size: calc(var(--screens) * 100vh);
+}
+
+.live .stage {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100vh;
+  block-size: 100svh;
+  overflow: hidden;
+}
+
+.live .heading {
+  position: absolute;
+  inset: calc(var(--nav) + clamp(14px, 2vw, 34px)) auto auto var(--margin);
+  z-index: 2;
+  padding: 0;
+}
+
+.live .strip {
+  position: relative;
+  display: flex;
+  inline-size: calc(var(--count) * 100vw);
+  block-size: 100%;
+  will-change: transform;
+}
+
+.live .panel {
+  flex: 0 0 100vw;
+  block-size: 100%;
+  padding: calc(var(--nav) + clamp(36px, 5vw, 80px)) var(--margin) 20vh;
+  border: 0;
+}
+
+/* A large numeral behind each station, moving more slowly than the rest: depth without decoration. */
+.live .ghost {
+  display: block;
+  position: absolute;
+  inset: 50% auto auto 24%;
+  margin: 0;
+  font-weight: 700;
+  font-size: min(78vh, 62vw);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--graphite);
+  transform: translate3d(calc(var(--o) * 34vw), -54%, 0);
+  pointer-events: none;
+}
+
+.live .words {
+  transform: translate3d(calc(var(--o) * 9vw), 0, 0);
+}
+
+.live .title [data-text] {
+  --r: clamp(0, calc(var(--p) * 1.5 - 0.1), 1);
+}
+
+.live .body {
+  opacity: clamp(0, calc(var(--p) * 2.4 - 0.5), 1);
+}
+
+.live .scene {
+  transform: translate3d(calc(var(--o) * -7vw), 0, 0);
+}
+
+.live .route {
+  display: block;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.ground {
+  fill: none;
+  stroke: rgba(245, 243, 238, 0.16);
+  stroke-width: 1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2;
+}
+
+.node {
+  fill: var(--ink);
+  stroke: var(--paper-dim);
+  stroke-width: 1.5;
+}
+
+.node.passed {
+  fill: var(--amber);
+  stroke: var(--amber);
+}
+
+.traveller {
+  fill: var(--paper);
+}
+
+.live .station {
+  display: block;
+  position: absolute;
+  inset: calc(var(--level) + 18px) auto auto 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--paper-dim);
+  white-space: nowrap;
+}
+
+.live .hint {
+  display: block;
+  position: absolute;
+  inset: auto var(--margin) clamp(18px, 2.4vw, 40px) auto;
+  margin: 0;
+  color: var(--paper-mute);
+  transition: opacity 0.4s ease;
+}
+
+.live:not([data-active='0']) .hint {
+  opacity: 0;
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+
+  .scene {
+    order: -1;
+  }
+
+  .live .panel {
+    align-content: center;
+    padding-block: calc(var(--nav) + 44px) 22vh;
+    row-gap: 18px;
+  }
+
+  .live .sceneSvg {
+    max-block-size: 34vh;
+    margin-inline: auto;
+  }
+
+  .live .ghost {
+    display: none;
+  }
+
+  .title {
+    font-size: clamp(40px, 12vw, 80px);
+  }
+
+  .body {
+    font-size: 17px;
+  }
+}

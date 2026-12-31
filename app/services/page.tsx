@@ -63,11 +63,11 @@ export default function ServicesPage() {
                     <ul className={s.links} data-reveal-group>
                       {group.items.map((item) => (
                         <li key={item.name}>
-                          <Link href={`/services/${slugify(group.title)}#${slugify(item.name)}`}>
+                          <Link href={`/services/${slugify(group.title)}/${slugify(item.name)}`}>
                             <span className={s.rowName}>{item.name}</span>
                             <span className={s.slate}>{item.note}</span>
                             <span className={s.open}>
-                              Open <span aria-hidden="true">&rarr;</span>
+                              Tour <span aria-hidden="true">&rarr;</span>
                             </span>
                           </Link>
                         </li>

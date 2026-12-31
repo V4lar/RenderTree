@@ -5,7 +5,7 @@ import { Drawing } from '@/components/Drawing';
 import type { DrawingName } from '@/components/drawings';
 import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
-import { GROUPS, findGroup, groupSlug, servicePage, slugify } from '@/content/en/services';
+import { GROUPS, findGroup, groupSlug, itemHref, servicePage, slugify } from '@/content/en/services';
 import s from './group.module.css';
 
 type Props = { params: Promise<{ group: string }> };
@@ -65,6 +65,9 @@ export default async function GroupPage({ params }: Props) {
                 <p className={`lede ${s.summary}`} data-reveal="rise">
                   {item.summary}
                 </p>
+                <Link href={itemHref(group, item)} className={s.take} data-reveal="rise">
+                  {servicePage.take} <span aria-hidden="true">&rarr;</span>
+                </Link>
               </div>
             </header>
 

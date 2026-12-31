@@ -182,6 +182,61 @@
   letter-spacing: -0.015em;
 }
 
+/* The end of a service tour: what the client holds */
+.arrive {
+  border-block-start: 0;
+}
+
+.arriveList {
+  margin-block-start: clamp(24px, 3vw, 56px);
+  border-block-end: 1px solid var(--ink);
+}
+
+.arriveList li {
+  display: grid;
+  grid-template-columns: clamp(48px, 8vw, 160px) minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: clamp(16px, 1.8vw, 34px);
+  border-block-start: 1px solid var(--ink);
+  font-weight: 600;
+  font-size: clamp(22px, 2.9vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.arriveFoot {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  column-gap: clamp(24px, 6vw, 120px);
+  align-items: start;
+  margin-block-start: clamp(40px, 5vw, 96px);
+}
+
+.arriveFoot h3 {
+  margin-block-end: clamp(14px, 1.4vw, 24px);
+}
+
+/* The way in to a service tour, on the group page */
+.take {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-start: clamp(18px, 2vw, 36px);
+  padding: 16px 24px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: clamp(16px, 1.2vw, 22px);
+  transition: background 0.3s ease, color 0.3s ease, padding 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.take:hover,
+.take:focus-visible {
+  background: var(--amber);
+  color: var(--ink);
+  padding-inline-end: 34px;
+}
+
 /* Real cases and quotes, when there are some */
 .proof {
   padding: var(--section) var(--margin);
@@ -239,7 +294,8 @@
   }
 
   .steps,
-  .foot {
+  .foot,
+  .arriveFoot {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 26px;
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -47,6 +48,7 @@ function hasWebGL(): boolean {
 type LenisLike = { scrollTo: (target: number, options?: { duration?: number }) => void };
 
 export function Tour() {
+  const router = useRouter();
   const trackRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { tour } = site;
@@ -283,6 +285,30 @@ export function Tour() {
         window.addEventListener('resize', onResize);
         window.addEventListener('pointermove', onPointer, { passive: true });
 
+        // The layers and the plates are ways in: point at one and it can be opened.
+        const stage = canvas.parentElement as HTMLElement;
+        const target = (event: MouseEvent) => {
+          if ((event.target as Element).closest('a, button')) return null;
+          const hit = created.pick(event.clientX, event.clientY);
+          if (!hit) return null;
+          const tags = hit.kind === 'slab' ? tour.technology.tags : tour.growth.tags;
+          return tags[hit.index] ? `/services/${slugify(tags[hit.index].name)}` : null;
+        };
+        const onHover = (event: MouseEvent) => {
+          stage.style.cursor = target(event) ? 'pointer' : '';
+        };
+        const onPick = (event: MouseEvent) => {
+          const href = target(event);
+          if (href) router.push(href);
+        };
+        stage.addEventListener('mousemove', onHover, { passive: true });
+        stage.addEventListener('click', onPick);
+        cleanups.push(() => {
+          stage.removeEventListener('mousemove', onHover);
+          stage.removeEventListener('click', onPick);
+          stage.style.cursor = '';
+        });
+
         cleanups.push(() => {
           gsap.ticker.remove(tick);
           observer.disconnect();
@@ -301,7 +327,7 @@ export function Tour() {
       cleanups.reverse().forEach((cleanup) => cleanup());
       root.classList.remove('tour-ready');
     };
-  }, []);
+  }, [router]);
 
   const jump = (index: number) => {
     const track = trackRef.current;

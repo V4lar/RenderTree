@@ -20,6 +20,7 @@ Then open http://localhost:3000. `npm run build` makes the production build.
 
 - `/` Home. The tour, then the two sides (Technology and Growth) in two equal columns.
 - `/services` Technology and Growth in detail, how the two connect, a worked example, the method.
+- `/services/<group>/<service>` Thirteen pages, one per service: its tour, then what you get, an example and where it meets the other side.
 - `/services/<group>` Six pages, one per group of services (software, business-systems, ai-and-automation, strategy-and-brand, creative-and-production, marketing). Each service on the page has its own section: what it is, a four-step tour of how it runs, what you get, an example, and where it meets the other side.
 - `/company` The idea, the gap, who we work with, the two founders.
 - `/contact` Two phone lines and what happens after the first call. A contact form replaces the phone lines once its email settings exist (below).
@@ -43,6 +44,16 @@ The home page is one tall track with one screen pinned inside it. Scrolling does
 Behind the metal there is a large figure per station (01, 02, 1), the mark's own grid as faint lines, and dust in the air, so the dark is never flat.
 
 Each station has one line of text. Details live on the inner pages.
+
+### Service tours
+
+Each of the thirteen services has its own page, `/services/<group>/<service>`, and its own tour: a route that runs from left to right with one station per step of the work. Scrolling moves along the route, rests at each station, and draws that station's picture as you arrive: first as lines, then filled in.
+
+- `components/service/ServiceTour.tsx` the route, the stations and the scroll.
+- `components/service/scenes.ts` eleven kinds of picture (a list, a phone or browser or system screen, a flow, a table, a chart, a calendar, a storyboard, a brand sheet, a monitor, a choice, a handover). Each step of each service picks one and gives it its own words, in `content/en/services.ts`.
+- With reduced motion or no script, the stations are stacked down the page, fully drawn.
+
+In the home tour, the three Technology layers and the three Growth plates can be clicked, as well as their labels. They open the group page; each service on a group page has a "Take the tour" button.
 
 ### Service detail
 
