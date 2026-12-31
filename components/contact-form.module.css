@@ -1,0 +1,181 @@
+/* The contact form: underlined fields on ink, large enough to fill in on a phone. */
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(22px, 2.4vw, 44px) clamp(20px, 3vw, 60px);
+  inline-size: 100%;
+  margin-block-start: clamp(24px, 3vw, 56px);
+}
+
+.field {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field em {
+  font-style: normal;
+  opacity: 0.55;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field input[type='text'],
+.field input[type='email'],
+.field input[type='tel'],
+.field textarea {
+  inline-size: 100%;
+  padding: 0 0 12px;
+  border: 0;
+  border-block-end: 1px solid rgba(245, 243, 238, 0.4);
+  border-radius: 0;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  font-size: clamp(20px, 2vw, 38px);
+  letter-spacing: -0.02em;
+  transition: border-color 0.3s ease;
+}
+
+.field textarea {
+  resize: vertical;
+  min-block-size: 3.2em;
+  font-weight: 500;
+  font-size: clamp(18px, 1.5vw, 28px);
+  line-height: 1.35;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 0;
+  border-block-end-color: var(--amber);
+  box-shadow: 0 1px 0 var(--amber);
+}
+
+.sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sides legend {
+  margin-block-end: 12px;
+  padding: 0;
+}
+
+.sides label {
+  position: relative;
+  cursor: pointer;
+}
+
+.sides input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sides span {
+  display: block;
+  padding: 12px 20px;
+  border: 1px solid rgba(245, 243, 238, 0.4);
+  font-weight: 600;
+  font-size: clamp(16px, 1.2vw, 22px);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.sides input:checked + span {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--ink);
+}
+
+.sides input:focus-visible + span {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.trap {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.end {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: clamp(17px, 1.3vw, 24px);
+  cursor: pointer;
+  transition: background 0.3s ease, padding 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.send:hover,
+.send:focus-visible {
+  background: var(--amber);
+  padding-inline-end: 38px;
+}
+
+.send:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.failed {
+  margin: 0;
+  max-inline-size: 34em;
+}
+
+.failed a {
+  border-block-end: 1px solid var(--amber);
+  white-space: nowrap;
+}
+
+.done {
+  display: grid;
+  gap: 12px;
+  margin-block-start: clamp(24px, 3vw, 56px);
+  padding-block-start: clamp(20px, 2vw, 36px);
+  border-block-start: 2px solid var(--amber);
+}
+
+.doneTitle {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(30px, 4vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.done p:last-child {
+  margin: 0;
+  color: var(--paper-dim);
+}
+
+@media (max-width: 760px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

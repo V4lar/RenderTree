@@ -20,8 +20,9 @@ Then open http://localhost:3000. `npm run build` makes the production build.
 
 - `/` Home. The tour, then the two sides (Technology and Growth) in two equal columns.
 - `/services` Technology and Growth in detail, how the two connect, a worked example, the method.
+- `/services/<group>` Six pages, one per group of services (software, business-systems, ai-and-automation, strategy-and-brand, creative-and-production, marketing). Each service on the page has its own section: what it is, a four-step tour of how it runs, what you get, an example, and where it meets the other side.
 - `/company` The idea, the gap, who we work with, the two founders.
-- `/contact` Two phone lines and what happens after the first call.
+- `/contact` Two phone lines and what happens after the first call. A contact form replaces the phone lines once its email settings exist (below).
 
 An Articles page is planned. It waits for the correct Medium account.
 
@@ -42,6 +43,23 @@ The home page is one tall track with one screen pinned inside it. Scrolling does
 Behind the metal there is a large figure per station (01, 02, 1), the mark's own grid as faint lines, and dust in the air, so the dark is never flat.
 
 Each station has one line of text. Details live on the inner pages.
+
+### Service detail
+
+All the copy for the service pages is in `content/en/services.ts`. Every block that names a service opens its page: the labels beside the 3D layers and plates in the tour, the rows in the two-sides section on the home page, and the groups and rows on the Services page.
+
+- `example` lines are illustrations and the page says so. They are not client work.
+- `proof` is an empty list on every group. When there is a real, named, permitted quote or case, add it there and a section appears on that page. Nothing shows while it is empty.
+
+### Contact form
+
+`components/ContactForm.tsx` posts to `app/api/contact/route.ts`, which sends the message by email through Resend (resend.com). It is off until these are set in the hosting dashboard (Vercel: Project, Settings, Environment Variables), followed by a redeploy:
+
+- `RESEND_API_KEY` the key from the Resend account
+- `CONTACT_TO` the address that receives the messages
+- `CONTACT_FROM` optional: the sender, on a domain verified in Resend
+
+Without the first two, the contact page shows the phone lines as before and the route answers 503. Not tested: a real send. It was only run with a made-up key, which correctly ends in the "not sent, call instead" message.
 
 ### One idea, carried through: structure first, then surface
 

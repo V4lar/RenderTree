@@ -3,6 +3,7 @@ import { Footer } from '@/components/Footer';
 import { Drawing } from '@/components/Drawing';
 import type { DrawingName } from '@/components/drawings';
 import { Tour } from '@/components/tour/Tour';
+import { slugify } from '@/content/en/services';
 import { site } from '@/content/en/site';
 import s from './home.module.css';
 
@@ -45,12 +46,19 @@ export default function HomePage() {
                 </header>
                 <ul className={s.rows} data-reveal-group>
                   {column.rows.map((row) => (
-                    <li key={row.name} className={s.row}>
-                      <Drawing name={row.drawing as DrawingName} className={s.drawing} />
-                      <div>
-                        <p className={s.rowName}>{row.name}</p>
-                        <p className={s.rowItems}>{row.items}</p>
-                      </div>
+                    <li key={row.name}>
+                      <Link href={`/services/${slugify(row.name)}`} className={s.row}>
+                        <span className={s.plate}>
+                          <Drawing name={row.drawing as DrawingName} />
+                        </span>
+                        <span>
+                          <span className={s.rowName}>{row.name}</span>
+                          <span className={s.rowItems}>{row.items}</span>
+                        </span>
+                        <span className={s.rowOpen} aria-hidden="true">
+                          &rarr;
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>

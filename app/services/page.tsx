@@ -1,9 +1,11 @@
 import { Drawing } from '@/components/Drawing';
 import type { DrawingName } from '@/components/drawings';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Footer } from '@/components/Footer';
 import { Piece } from '@/components/Logo';
 import { PageHero } from '@/components/PageHero';
+import { slugify } from '@/content/en/services';
 import { site } from '@/content/en/site';
 import s from '../inner.module.css';
 
@@ -49,16 +51,25 @@ export default function ServicesPage() {
                     </p>
                     <div className={s.groupHead} data-reveal="rise">
                       <h3 className={s.groupTitle}>
-                        <Drawing name={group.drawing as DrawingName} className={s.groupDrawing} />
-                        {group.title}
+                        <Link href={`/services/${slugify(group.title)}`} className={s.groupLink}>
+                          <span className={s.groupPlate}>
+                            <Drawing name={group.drawing as DrawingName} />
+                          </span>
+                          {group.title}
+                        </Link>
                       </h3>
                       <p className={`lede ${s.slate}`}>{group.body}</p>
                     </div>
-                    <ul className={s.rows} data-reveal-group>
+                    <ul className={s.links} data-reveal-group>
                       {group.items.map((item) => (
                         <li key={item.name}>
-                          <span className={s.rowName}>{item.name}</span>
-                          <span className={s.slate}>{item.note}</span>
+                          <Link href={`/services/${slugify(group.title)}#${slugify(item.name)}`}>
+                            <span className={s.rowName}>{item.name}</span>
+                            <span className={s.slate}>{item.note}</span>
+                            <span className={s.open}>
+                              Open <span aria-hidden="true">&rarr;</span>
+                            </span>
+                          </Link>
                         </li>
                       ))}
                     </ul>

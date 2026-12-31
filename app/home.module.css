@@ -112,32 +112,65 @@
 
 .row {
   display: grid;
-  grid-template-columns: clamp(56px, 5.4vw, 104px) minmax(0, 1fr);
+  grid-template-columns: clamp(84px, 8.6vw, 168px) minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(16px, 2vw, 40px);
-  padding-block: clamp(18px, 1.9vw, 34px);
+  padding-block: clamp(14px, 1.3vw, 24px);
   border-block-end: 1px solid var(--rule-on-ink);
+  transition: padding 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s ease;
 }
 
-.drawing {
+.row:hover,
+.row:focus-visible {
+  padding-inline: clamp(10px, 1.2vw, 22px);
+  background: var(--graphite);
+}
+
+/* The drawings sit on amber plates, the same plates the tour etches them on. */
+.plate {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--amber);
+  color: var(--ink);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.plate svg {
   display: block;
-  inline-size: 100%;
+  inline-size: 72%;
   block-size: auto;
-  color: var(--amber);
+}
+
+.row:hover .plate,
+.row:focus-visible .plate {
+  transform: translate(5px, -5px);
 }
 
 .rowName {
+  display: block;
   margin: 0 0 6px;
   font-weight: 600;
-  font-size: clamp(19px, 1.7vw, 34px);
-  letter-spacing: -0.02em;
+  font-size: clamp(21px, 2vw, 40px);
+  letter-spacing: -0.025em;
 }
 
 .rowItems {
-  margin: 0;
+  display: block;
   color: var(--paper-dim);
   font-size: clamp(14px, 1vw, 19px);
   line-height: 1.45;
+}
+
+.rowOpen {
+  font-size: clamp(18px, 1.6vw, 30px);
+  color: var(--amber);
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.row:hover .rowOpen,
+.row:focus-visible .rowOpen {
+  transform: translateX(6px);
 }
 
 .columnLink {

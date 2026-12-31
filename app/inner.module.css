@@ -7,6 +7,7 @@
 }
 
 .paper {
+  --ground: var(--paper);
   background: var(--paper);
   color: var(--ink);
 }
@@ -97,12 +98,70 @@
   margin-block: 0.6em clamp(20px, 2.4vw, 44px);
 }
 
-.groupDrawing {
-  display: block;
-  inline-size: clamp(64px, 6.4vw, 124px);
-  block-size: auto;
+.groupLink {
+  display: grid;
+  justify-items: start;
+}
+
+.groupPlate {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(84px, 8.4vw, 164px);
+  aspect-ratio: 1;
   margin-block-end: clamp(14px, 1.4vw, 26px);
+  background: var(--amber);
   color: var(--ink);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.groupPlate svg {
+  display: block;
+  inline-size: 72%;
+  block-size: auto;
+}
+
+.groupLink:hover .groupPlate,
+.groupLink:focus-visible .groupPlate {
+  transform: translate(6px, -6px);
+}
+
+/* Each service is a way in to its own detail */
+.links li {
+  border-block-start: 1px solid var(--fog);
+}
+
+.links a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: 4px clamp(24px, 4vw, 80px);
+  align-items: baseline;
+  padding-block: clamp(14px, 1.3vw, 24px);
+  transition: padding 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s ease;
+}
+
+.links a:hover,
+.links a:focus-visible {
+  padding-inline: clamp(8px, 1vw, 18px);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.open {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .links a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .links a > :nth-child(2) {
+    display: none;
+  }
 }
 
 .groupTitle {
@@ -528,4 +587,18 @@
   .phone > :first-child {
     grid-column: 1 / -1;
   }
+}
+
+.orCall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(18px, 2vw, 36px);
+  align-items: baseline;
+  margin: clamp(20px, 2vw, 36px) 0 0;
+  color: var(--paper-dim);
+}
+
+.orCall a {
+  font-variant-numeric: tabular-nums;
+  border-block-end: 1px solid var(--rule-on-ink);
 }

@@ -30,6 +30,7 @@ export function Scroll() {
     }
     gsap.registerPlugin(ScrollTrigger);
 
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     const lenis = new Lenis({ lerp: 0.085, anchors: true });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
@@ -169,8 +170,18 @@ export function Scroll() {
     });
 
     root.classList.add('motion-ready');
-    window.scrollTo(0, 0);
+    // A new page opens at its top, or at the part its address names. The smooth scroll keeps its own
+    // position, so it has to be told as well: left alone, it carries the last page's position over.
+    const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+    const named = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
     ScrollTrigger.refresh();
+    if (lenis) {
+      lenis.resize();
+      lenis.scrollTo(named ?? 0, { immediate: true, force: true });
+    } else {
+      window.scrollTo(0, named ? named.getBoundingClientRect().top + window.scrollY : 0);
+    }
+    ScrollTrigger.update();
 
     return () => context.revert();
   }, [pathname]);

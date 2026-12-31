@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Mark } from '@/components/Logo';
+import { slugify } from '@/content/en/services';
 import { site } from '@/content/en/site';
 import type { Engine } from './engine';
 import { STATIONS } from './poses';
@@ -154,10 +155,17 @@ export function Tour() {
           const steps = q<HTMLElement>('[data-step]');
           const first = 0.742;
           const each = (0.895 - first) / steps.length;
+          const figures = q<HTMLElement>('[data-figure]');
           steps.forEach((step, index) => {
             const from = first + index * each;
             enter(step, from, from + each * 0.28);
             leave(step, from + each * 0.8, from + each * 0.98);
+            // Its figure on the right fills from left to right while the step holds: a measure of where you are.
+            const figure = figures[index];
+            if (!figure) return;
+            timeline.fromTo(figure, { autoAlpha: 0, x: 60 }, { autoAlpha: 1, x: 0, duration: each * 0.28, ease: 'power2.out' }, from);
+            timeline.fromTo(figure.querySelector('[data-text]'), { '--r': 0 }, { '--r': 1, duration: each * 0.68, ease: 'none' }, from + each * 0.12);
+            timeline.to(figure, { autoAlpha: 0, x: -40, duration: each * 0.18, ease: 'power2.in' }, from + each * 0.8);
           });
           enter(station('finale'), 0.95, 0.99);
 
@@ -241,6 +249,7 @@ export function Tour() {
             if (!anchor) return;
             const alpha = Math.max(0, (anchor.alpha - 0.45) / 0.55);
             tag.style.opacity = alpha.toFixed(3);
+            tag.style.visibility = alpha > 0.05 ? 'visible' : 'hidden';
             // Keep a label on screen when its node sits past the edge (narrow phones).
             const x = Math.min(Math.max(anchor.x, 0), window.innerWidth - tag.offsetWidth - 20);
             tag.style.transform = `translate3d(${x.toFixed(1)}px, ${anchor.y.toFixed(1)}px, 0)`;
@@ -394,7 +403,9 @@ export function Tour() {
           </h2>
           <ul className={s.fallbackTags}>
             {tour.technology.tags.map((tag) => (
-              <li key={tag.name}>{tag.name}</li>
+              <li key={tag.name}>
+                <Link href={`/services/${slugify(tag.name)}`}>{tag.name}</Link>
+              </li>
             ))}
           </ul>
           <Link className={s.more} href={tour.technology.link.href} data-soft>
@@ -413,7 +424,9 @@ export function Tour() {
           </h2>
           <ul className={s.fallbackTags}>
             {tour.growth.tags.map((tag) => (
-              <li key={tag.name}>{tag.name}</li>
+              <li key={tag.name}>
+                <Link href={`/services/${slugify(tag.name)}`}>{tag.name}</Link>
+              </li>
             ))}
           </ul>
           <Link className={s.more} href={tour.growth.link.href} data-soft>
@@ -519,6 +532,21 @@ export function Tour() {
           </ul>
         </div>
 
+        {/* The method: a figure for each step, filled as the step passes, and what the client holds at its end */}
+        <div className={s.figures} aria-hidden="true">
+          {tour.method.steps.map((step) => (
+            <div key={step.numeral} className={s.figure} data-figure>
+              <p>
+                <span data-text={step.numeral}>{step.numeral}</span>
+              </p>
+              <dl>
+                <dt className="label">{tour.method.leave}</dt>
+                <dd>{step.leave}</dd>
+              </dl>
+            </div>
+          ))}
+        </div>
+
         {/* The tree, while the R is still structure */}
         {tour.hero.nodes.map((node, index) => (
           <p key={node} className={`label ${s.node} ${index === 0 ? s.root : ''}`} data-tag="node" aria-hidden="true">
@@ -544,16 +572,18 @@ export function Tour() {
 
         {/* Labels that follow the 3D layers and rings */}
         {tour.technology.tags.map((tag) => (
-          <p key={tag.name} className={s.tag} data-tag="slab" aria-hidden="true">
+          <Link key={tag.name} href={`/services/${slugify(tag.name)}`} className={s.tag} data-tag="slab">
             <span className="label">{tag.name}</span>
             <small>{tag.items}</small>
-          </p>
+            <em aria-hidden="true">Open &rarr;</em>
+          </Link>
         ))}
         {tour.growth.tags.map((tag) => (
-          <p key={tag.name} className={s.tag} data-tag="ring" aria-hidden="true">
+          <Link key={tag.name} href={`/services/${slugify(tag.name)}`} className={s.tag} data-tag="ring">
             <span className="label">{tag.name}</span>
             <small>{tag.items}</small>
-          </p>
+            <em aria-hidden="true">Open &rarr;</em>
+          </Link>
         ))}
 
         {/* Where you are in the tour */}
