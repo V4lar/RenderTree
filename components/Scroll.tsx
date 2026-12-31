@@ -1,0 +1,143 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+
+/**
+ * Site-wide motion: one smooth scroll and one set of reveals for every page.
+ *
+ * Lenis runs on the GSAP ticker, so the scroll, the reveals and the tour share one clock.
+ * Markup hooks:
+ *   data-reveal="lines"   lines rise from behind a mask (wrap each line in .mask > span)
+ *   data-reveal="rise"    one element rises into place
+ *   data-reveal="build"   a panel is wiped up from the ground
+ *   data-reveal="draw"    a rule or bar draws from its start edge
+ *   data-reveal-group     children rise in sequence
+ * With prefers-reduced-motion none of this runs and the page is simply static.
+ */
+export function Scroll() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.remove('js-motion');
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+
+    const lenis = new Lenis({ lerp: 0.085, anchors: true });
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const context = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('[data-reveal="lines"]').forEach((element, index) => {
+        const lines = element.querySelectorAll('.mask > span');
+        gsap.to(lines, {
+          y: 0,
+          duration: 1.15,
+          ease: 'power4.out',
+          stagger: 0.09,
+          delay: element.hasAttribute('data-first') ? 0.15 + index * 0.05 : 0,
+          scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-reveal="rise"]').forEach((element) => {
+        gsap.fromTo(
+          element,
+          { y: 36, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 1,
+            ease: 'power3.out',
+            delay: element.hasAttribute('data-first') ? 0.45 : 0,
+            scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+          },
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-reveal-group]').forEach((group) => {
+        gsap.fromTo(
+          group.children,
+          { y: 48, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power3.out',
+            stagger: 0.08,
+            scrollTrigger: { trigger: group, start: 'top 86%', once: true },
+          },
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-reveal="build"]').forEach((element) => {
+        gsap.fromTo(
+          element,
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.2,
+            ease: 'power3.inOut',
+            scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+          },
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-reveal="draw"]').forEach((element) => {
+        gsap.fromTo(
+          element,
+          { clipPath: 'inset(0% 100% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.15,
+            ease: 'power3.inOut',
+            scrollTrigger: { trigger: element, start: 'top 92%', once: true },
+          },
+        );
+      });
+
+      // Large shapes drift a little slower than the page.
+      gsap.utils.toArray<HTMLElement>('[data-drift]').forEach((element) => {
+        gsap.fromTo(
+          element,
+          { yPercent: -8 },
+          {
+            yPercent: 8,
+            ease: 'none',
+            scrollTrigger: { trigger: element, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        );
+      });
+    });
+
+    root.classList.add('motion-ready');
+    window.scrollTo(0, 0);
+    ScrollTrigger.refresh();
+
+    return () => context.revert();
+  }, [pathname]);
+
+  return null;
+}

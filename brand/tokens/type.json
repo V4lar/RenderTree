@@ -1,0 +1,21 @@
+{
+  "source": "Brand Guidelines v1.1, page 9. Sizes are for the 2000 px guideline canvas; the site scales them fluidly.",
+  "families": {
+    "sans": "Geist",
+    "mono": "Geist Mono",
+    "arabic": "IBM Plex Sans Arabic (from Brand Identity Round 01; not yet carried into guidelines v1.1)"
+  },
+  "styles": {
+    "display":  { "family": "sans", "weight": 700, "size": 100, "tracking": "-4%" },
+    "campaign": { "family": "sans", "weight": 800, "size": 100, "tracking": "-4%" },
+    "headline": { "family": "sans", "weight": 600, "size": 64,  "tracking": "-3%" },
+    "title":    { "family": "sans", "weight": 600, "size": 36,  "tracking": "-2%" },
+    "body":     { "family": "sans", "weight": 400, "size": 20,  "tracking": "0" },
+    "label":    { "family": "mono", "weight": 400, "size": 14,  "tracking": "+10%", "case": "caps" }
+  },
+  "rules": [
+    "Sentence case, always. No all-caps headlines.",
+    "Set left. Never justify, never centre long text.",
+    "Tighten large sizes, never small ones."
+  ]
+}
