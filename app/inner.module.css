@@ -97,6 +97,14 @@
   margin-block: 0.6em clamp(20px, 2.4vw, 44px);
 }
 
+.groupDrawing {
+  display: block;
+  inline-size: clamp(64px, 6.4vw, 124px);
+  block-size: auto;
+  margin-block-end: clamp(14px, 1.4vw, 26px);
+  color: var(--ink);
+}
+
 .groupTitle {
   font-weight: 700;
   font-size: clamp(30px, 3.6vw, 72px);

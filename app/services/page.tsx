@@ -1,3 +1,5 @@
+import { Drawing } from '@/components/Drawing';
+import type { DrawingName } from '@/components/drawings';
 import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer';
 import { Piece } from '@/components/Logo';
@@ -46,7 +48,10 @@ export default function ServicesPage() {
                       {group.index}
                     </p>
                     <div className={s.groupHead} data-reveal="rise">
-                      <h3 className={s.groupTitle}>{group.title}</h3>
+                      <h3 className={s.groupTitle}>
+                        <Drawing name={group.drawing as DrawingName} className={s.groupDrawing} />
+                        {group.title}
+                      </h3>
                       <p className={`lede ${s.slate}`}>{group.body}</p>
                     </div>
                     <ul className={s.rows} data-reveal-group>

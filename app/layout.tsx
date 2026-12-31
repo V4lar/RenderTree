@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 
 // Runs before first paint. Marks the page for motion unless the visitor asked for less of it,
 // and takes the marks away again if the motion layer has not started within four seconds.
-const MOTION_GATE = `(function(){try{var d=document.documentElement;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-motion');if(location.pathname==='/'){d.classList.add('tour-live')}setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('js-motion');if(!d.classList.contains('tour-ready'))d.classList.remove('tour-live')},4500)}}catch(e){}})();`;
+const MOTION_GATE = `(function(){try{var d=document.documentElement;if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-motion');if(location.pathname==='/'){d.classList.add('tour-live')}try{if(sessionStorage.getItem('rt-boot'))d.classList.add('booted')}catch(e){}setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('js-motion');if(!d.classList.contains('tour-ready'))d.classList.remove('tour-live')},4500)}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

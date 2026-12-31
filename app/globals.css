@@ -296,6 +296,59 @@ svg {
   display: block;
 }
 
+/* Rendered type. A line exists first as structure (an outline), then a sweep fills it in,
+   the same way the R is rendered in the tour. --r runs from 0 (structure) to 1 (surface). */
+
+[data-text] {
+  --r: 1;
+  position: relative;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+  background-image: linear-gradient(to right, currentColor calc(var(--r) * 100%), transparent 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The outline. Its inside is filled with the ground colour and painted over the stroke,
+   so the places where a letter's own strokes cross never show. */
+[data-text]::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  -webkit-text-fill-color: var(--ground, var(--ink));
+  -webkit-text-stroke: 0.036em currentColor;
+  paint-order: stroke fill;
+  clip-path: inset(0 0 0 calc(var(--r) * 100%));
+  pointer-events: none;
+}
+
+[data-text]::after {
+  content: '';
+  position: absolute;
+  inset-block: 0.2em 0.14em;
+  inset-inline-start: calc(var(--r) * 100%);
+  inline-size: 0.05em;
+  background: var(--amber);
+  opacity: calc(min(var(--r), 1 - var(--r)) * 40);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  [data-text] {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  [data-text]::before,
+  [data-text]::after {
+    display: none;
+  }
+}
+
 /* Reveals wait for the motion layer. The class is set before first paint and removed if motion never starts. */
 
 .js-motion [data-reveal='rise'],
@@ -304,7 +357,19 @@ svg {
 }
 
 .js-motion [data-reveal='lines'] .mask > span {
+  --r: 0;
   transform: translateY(112%);
+}
+
+/* Drawings draw themselves, line by line. */
+
+.js-motion [data-drawing] path[pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.js-motion [data-drawing] [data-drawing-fill] {
+  opacity: 0;
 }
 
 @media (max-width: 760px) {

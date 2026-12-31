@@ -8,6 +8,49 @@
   border-block-start: 1px solid var(--rule-on-ink);
 }
 
+/* The band */
+.band {
+  margin-inline: calc(var(--margin) * -1);
+  margin-block: calc(var(--section) * -0.45) clamp(56px, 7vw, 130px);
+  overflow: hidden;
+  font-weight: 700;
+  font-size: clamp(54px, 10.5vw, 210px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.band p {
+  display: flex;
+  inline-size: max-content;
+  margin: 0;
+  will-change: transform;
+}
+
+.band span {
+  display: inline-flex;
+  align-items: center;
+  padding-block-end: 0.08em;
+}
+
+.band span::after {
+  content: '';
+  inline-size: 0.16em;
+  block-size: 0.16em;
+  margin-inline: 0.3em;
+  background: var(--amber);
+}
+
+.bandWire {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-text-stroke: 0.026em var(--paper-dim);
+  paint-order: stroke fill;
+}
+
+.bandSolid {
+  color: var(--paper);
+}
+
 .dim {
   color: var(--paper-mute);
 }

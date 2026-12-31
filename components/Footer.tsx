@@ -14,7 +14,7 @@ export function Footer({ call = true }: { call?: boolean }) {
           <h2 className="display" data-reveal="lines">
             {site.cta.lines.map((line) => (
               <span key={line} className="mask">
-                <span>{line}</span>
+                <span data-text={line}>{line}</span>
               </span>
             ))}
           </h2>

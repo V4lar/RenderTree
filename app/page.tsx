@@ -15,6 +15,16 @@ export default function HomePage() {
 
         {/* The two sides, side by side and at the same weight. */}
         <section className={s.sides} aria-labelledby="sides-title">
+          {/* What is built, in outline. What is seen, in solid. The two rows pass each other. */}
+          <div className={s.band} aria-hidden="true">
+            {sides.band.map((row, index) => (
+              <p key={row[0]} className={index === 0 ? s.bandWire : s.bandSolid} data-band={index}>
+                {[...row, ...row, ...row].map((word, at) => (
+                  <span key={`${word}-${at}`}>{word}</span>
+                ))}
+              </p>
+            ))}
+          </div>
           <p className={`label ${s.dim}`} data-reveal="rise">
             {sides.label}
           </p>
@@ -24,9 +34,13 @@ export default function HomePage() {
           <div className={s.columns}>
             {sides.columns.map((column) => (
               <article key={column.name} className={s.column}>
-                <header className={s.columnHead} data-reveal="rise">
+                <header className={s.columnHead}>
                   <span className={`label ${s.amber}`}>{column.number}</span>
-                  <h3 className={s.columnName}>{column.name}</h3>
+                  <h3 className={s.columnName} data-reveal="lines">
+                    <span className="mask">
+                      <span data-text={column.name}>{column.name}</span>
+                    </span>
+                  </h3>
                   <p className={s.columnBody}>{column.body}</p>
                 </header>
                 <ul className={s.rows} data-reveal-group>

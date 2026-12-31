@@ -43,6 +43,16 @@ Behind the metal there is a large figure per station (01, 02, 1), the mark's own
 
 Each station has one line of text. Details live on the inner pages.
 
+### One idea, carried through: structure first, then surface
+
+The company name is the step where a browser turns code into a picture. The site uses that one idea everywhere, and nothing else decorative:
+
+- Boot screen (first visit in a session, about 1.7 seconds, covers the 3D scene loading): the five steps a browser takes, Parse, Style, Render tree, Layout, Paint. The third lights up in amber.
+- The R starts as a wireframe and is rendered into metal by a rising line.
+- Type is rendered the same way. A heading arrives as an outline, then a sweep fills it. In the opening, "Build the unseen." stays an outline until the first scroll. Any element with a `data-text` attribute gets this treatment; `--r` runs from 0 (outline) to 1 (solid). See `app/globals.css`.
+- The six service drawings draw themselves line by line when they come into view.
+- After the tour, a band of large type: the three Technology groups in outline, the three Growth groups in solid, passing each other as the page moves.
+
 The six drawings live in `components/drawings.ts` as plain path data on a 96 grid. The tour etches them on the metal and the pages draw them as SVG (`components/Drawing.tsx`), so both sides of the company share one set. Rule for any change: Technology and Growth get the same weight. Three drawings each, the same size, the same place in the layout.
 
 Where things are:

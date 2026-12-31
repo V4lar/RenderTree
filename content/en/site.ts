@@ -21,6 +21,10 @@ export const site = {
 
   tour: {
     rail: ['Start', 'Technology', 'Growth', 'One result', 'Method', 'Contact'],
+    boot: {
+      steps: ['Parse', 'Style', 'Render tree', 'Layout', 'Paint'],
+      line: 'A render tree is where code becomes what you see.',
+    },
     hero: {
       label: 'A Technology & Growth Company',
       lines: ['Build the unseen.', 'Grow the seen.'],
@@ -91,6 +95,10 @@ export const site = {
   },
 
   sides: {
+    band: [
+      ['Software', 'Business systems', 'AI and automation'],
+      ['Strategy and brand', 'Creative and production', 'Marketing'],
+    ],
     label: 'Two sides',
     title: 'Technology builds it. Growth brings the customers to it.',
     columns: [
@@ -145,6 +153,7 @@ export const site = {
         groups: [
           {
             index: '01.1',
+            drawing: 'software',
             title: 'Software',
             body: 'Products shaped around how the business actually works.',
             items: [
@@ -155,6 +164,7 @@ export const site = {
           },
           {
             index: '01.2',
+            drawing: 'systems',
             title: 'Business systems',
             body: 'The systems that run operations, connected so the numbers agree.',
             items: [
@@ -164,6 +174,7 @@ export const site = {
           },
           {
             index: '01.3',
+            drawing: 'automation',
             title: 'AI and automation',
             body: 'Repeated work handed to software, with a person still in charge.',
             items: [
@@ -182,6 +193,7 @@ export const site = {
         groups: [
           {
             index: '02.1',
+            drawing: 'brand',
             title: 'Strategy and brand',
             body: 'Where the growth will come from, and what the company stands for.',
             items: [
@@ -191,6 +203,7 @@ export const site = {
           },
           {
             index: '02.2',
+            drawing: 'content',
             title: 'Creative and production',
             body: 'The ideas and the material that carry the brand.',
             items: [
@@ -200,6 +213,7 @@ export const site = {
           },
           {
             index: '02.3',
+            drawing: 'campaigns',
             title: 'Marketing',
             body: 'Campaigns judged by the sales they bring.',
             items: [

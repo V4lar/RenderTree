@@ -25,7 +25,7 @@ function Lines({ lines, className }: { lines: readonly string[]; className?: str
     <span className={className}>
       {lines.map((line) => (
         <span key={line} className={s.line}>
-          <span className={s.inner} data-line>
+          <span className={s.inner} data-line data-text={line}>
             {line}
           </span>
         </span>
@@ -91,6 +91,8 @@ export function Tour() {
           // The timeline runs from 0 to 1, the same scale as the poses.
           timeline.set({}, {}, 1);
 
+          const station = (name: string) => track.querySelector(`[data-station="${name}"]`) as Element;
+          const hero = station('hero');
           const enter = (station: Element, from: number, to: number) => {
             const lines = station.querySelectorAll('[data-line]');
             const soft = station.querySelectorAll('[data-soft]');
@@ -103,6 +105,13 @@ export function Tour() {
                 { yPercent: 0, duration: span * 0.7, stagger: span * 0.15, ease: 'power3.out' },
                 from,
               );
+            }
+            if (lines.length && station !== hero) {
+              // Rendered type: each line arrives as an outline, then a sweep fills it.
+              const start = from + span * 0.45;
+              const total = Math.min(span * 0.95, 0.996 - start);
+              const duration = total / (1 + 0.4 * (lines.length - 1));
+              timeline.fromTo(lines, { '--r': 0 }, { '--r': 1, duration, stagger: duration * 0.4, ease: 'power2.inOut' }, start);
             }
             if (soft.length) {
               timeline.fromTo(
@@ -125,9 +134,11 @@ export function Tour() {
             }
             timeline.set(station, { autoAlpha: 0 }, to + 0.002);
           };
-          const station = (name: string) => track.querySelector(`[data-station="${name}"]`) as Element;
 
-          leave(station('hero'), 0.055, 0.095);
+          // The opening line says it in type: "the unseen" is an outline until the rendering line passes.
+          const unseen = hero.querySelector('[data-line]');
+          if (unseen) timeline.fromTo(unseen, { '--r': 0 }, { '--r': 1, duration: 0.03, ease: 'power1.inOut' }, 0.024);
+          leave(hero, 0.055, 0.095);
           enter(station('mark'), 0.105, 0.14);
           leave(station('mark'), 0.158, 0.18);
           enter(station('technology'), 0.2, 0.245);
@@ -164,22 +175,42 @@ export function Tour() {
         cleanups.push(() => context.revert());
 
         // On load: the pieces settle from further out, and the first words arrive.
+        // The boot screen holds for a moment on a first visit, then lifts as the scene starts.
+        const boot = track.querySelector<HTMLElement>('[data-boot]');
+        const booted = root.classList.contains('booted');
+        const wait = booted ? 0 : Math.max(0, 1700 - performance.now()) / 1000;
+        if (boot && !booted) {
+          const lift = gsap.to(boot, {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: 0.9,
+            ease: 'power3.inOut',
+            delay: wait,
+            onComplete: () => {
+              root.classList.add('booted');
+              try {
+                sessionStorage.setItem('rt-boot', '1');
+              } catch {}
+            },
+          });
+          cleanups.push(() => lift.kill());
+        }
         const state = { intro: 1 };
         created.setIntro(1);
         const settle = gsap.to(state, {
           intro: 0,
+          delay: wait + 0.25,
           duration: 2.4,
           ease: 'power3.out',
           onUpdate: () => created.setIntro(state.intro),
         });
-        const show = gsap.to(canvas, { autoAlpha: 1, duration: 1.1, ease: 'power2.out' });
+        const show = gsap.to(canvas, { autoAlpha: 1, duration: 1.1, ease: 'power2.out', delay: wait });
         const words = gsap.from(q('[data-intro]'), {
           y: 34,
           autoAlpha: 0,
           duration: 1.1,
           ease: 'power3.out',
           stagger: 0.1,
-          delay: 0.25,
+          delay: wait + 0.45,
         });
         cleanups.push(() => {
           settle.kill();
@@ -276,6 +307,18 @@ export function Tour() {
 
   return (
     <section ref={trackRef} className={s.track} data-active="0" aria-label="Tour of RenderTree">
+      {/* Boot: the steps a browser takes from code to picture. The third one is our name. */}
+      <div className={s.boot} data-boot aria-hidden="true">
+        <ol>
+          {tour.boot.steps.map((step) => (
+            <li key={step} className={step === 'Render tree' ? s.bootName : undefined}>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+        <p>{tour.boot.line}</p>
+        <i />
+      </div>
       <div className={s.stage}>
         {/* The page takes its proportions from the mark: stem 30, gap 6, field 56. */}
         <div className={s.grid} aria-hidden="true">

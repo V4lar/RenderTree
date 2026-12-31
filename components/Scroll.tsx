@@ -60,6 +60,42 @@ export function Scroll() {
           delay: element.hasAttribute('data-first') ? 0.15 + index * 0.05 : 0,
           scrollTrigger: { trigger: element, start: 'top 88%', once: true },
         });
+        // Then each line is rendered: outline first, filled by a sweep.
+        gsap.to(lines, {
+          '--r': 1,
+          duration: 1.1,
+          ease: 'power2.inOut',
+          stagger: 0.16,
+          delay: (element.hasAttribute('data-first') ? 0.15 + index * 0.05 : 0) + 0.45,
+          scrollTrigger: { trigger: element, start: 'top 88%', once: true },
+        });
+      });
+
+      // Drawings draw themselves, one line after another, then their solid parts arrive.
+      gsap.utils.toArray<SVGElement>('[data-drawing]').forEach((drawing) => {
+        const strokes = drawing.querySelectorAll('path[pathLength]');
+        const trigger = { trigger: drawing, start: 'top 90%', once: true };
+        gsap.to(strokes, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', stagger: 0.07, scrollTrigger: trigger });
+        gsap.to(drawing.querySelectorAll('[data-drawing-fill]'), {
+          opacity: 1,
+          duration: 0.5,
+          delay: 0.5 + strokes.length * 0.07,
+          scrollTrigger: trigger,
+        });
+      });
+
+      // The band: two rows of large type that pass each other as the page moves.
+      gsap.utils.toArray<HTMLElement>('[data-band]').forEach((row) => {
+        const forward = row.dataset.band === '1';
+        gsap.fromTo(
+          row,
+          { xPercent: forward ? -28 : 0 },
+          {
+            xPercent: forward ? 0 : -28,
+            ease: 'none',
+            scrollTrigger: { trigger: row.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        );
       });
 
       gsap.utils.toArray<HTMLElement>('[data-reveal="rise"]').forEach((element) => {

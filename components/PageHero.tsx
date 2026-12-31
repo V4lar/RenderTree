@@ -28,7 +28,7 @@ export function PageHero({
         <h1 className="display page-hero-title" data-reveal="lines" data-first>
           {lines.map((line) => (
             <span key={line} className="mask">
-              <span>{line}</span>
+              <span data-text={line}>{line}</span>
             </span>
           ))}
         </h1>
