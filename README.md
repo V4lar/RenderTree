@@ -60,7 +60,7 @@ From Brand Guidelines v1.1 (kept in the local project folder, not in this public
 - The logo in the navigation and the footer is flat and untouched. On narrow screens the mark is used alone.
 - Voice: say what was built and what it changed. Numbers before adjectives. Claim nothing we cannot show.
 
-The metal R in the tour is graphic language built from the three shapes of the mark, not the logo. It turns in 3D. This is a decision the founders confirmed on 31 December 2026 and it should be written into the next version of the guidelines.
+The metal R in the tour is graphic language built from the three shapes of the mark, not the logo. It turns in 3D. Moazz confirmed this on 31 December 2026. It should be written into the next version of the guidelines.
 
 The SVGs in `brand/logo` were taken from the vector artwork inside the guidelines PDF. Replace them with the original files when they are added.
 
