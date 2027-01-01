@@ -5,34 +5,35 @@
 export type DrawingName = 'software' | 'systems' | 'automation' | 'brand' | 'content' | 'campaigns';
 
 export const DRAWINGS: Record<DrawingName, { stroke: string; fill: string }> = {
-  // An application window: title bar, side menu, content.
+  // Software: a web page with a phone in front of it. The same product on both.
   software: {
-    stroke: 'M8 12H88V84H8Z M8 26H88 M30 26V84 M38 34H80V50H38Z M38 58H56V76H38Z M62 58H80V76H62Z',
-    fill: 'M13 17h4v4h-4z M20 17h4v4h-4z M27 17h4v4h-4z M13 33h12v3H13z M13 41h12v3H13z M13 49h12v3H13z',
+    stroke: 'M56 66H10V16H72V36 M10 28H72 M18 50H44 M18 58H36 M56 36H86V84H56Z M66 42H76 M62 70H80 M62 76H74',
+    fill: 'M15 20h4v4h-4z M22 20h4v4h-4z M29 20h4v4h-4z M18 36h24v6H18z M62 48h18v14H62z',
   },
-  // A business system: rows and columns that agree.
+  // Business systems: one system in the middle, every department joined to it.
   systems: {
-    stroke: 'M8 12H88V84H8Z M8 41H88 M8 55H88 M8 69H88 M32 27V84 M60 27V84',
-    fill: 'M8 12H88V27H8Z M14 32h10v3H14z M38 32h14v3H38z M66 47h12v3H66z M14 47h8v3h-8z M38 61h10v3H38z M66 61h14v3H66z M14 75h12v3H14z M66 75h8v3h-8z',
+    stroke: 'M38 8H58V24H38Z M38 72H58V88H38Z M8 38H24V58H8Z M72 38H88V58H72Z M48 24V36 M48 60V72 M24 48H36 M60 48H72',
+    fill: 'M36 36H60V60H36Z',
   },
-  // Automation: work passing from step to step.
+  // AI and automation: a processor, with a spark at work inside it.
   automation: {
-    stroke: 'M14 42H30V54H14Z M66 42H82V54H66Z M48 22V32 M22 32H74 M22 32V42 M74 32V42 M22 54V64 M74 54V64 M22 64H74 M48 64V74 M43 69L48 74L53 69',
-    fill: 'M40 10H56V22H40Z M40 74H56V86H40Z',
+    stroke:
+      'M26 26H70V70H26Z M36 14V26 M48 14V26 M60 14V26 M36 70V82 M48 70V82 M60 70V82 M14 36H26 M14 48H26 M14 60H26 M70 36H82 M70 48H82 M70 60H82',
+    fill: 'M48 33L52 44L63 48L52 52L48 63L44 52L33 48L44 44Z',
   },
-  // A brand sheet: the mark in its clear space, the colours, the type.
+  // Strategy and brand: a target, and the one arrow that lands in the middle of it.
   brand: {
-    stroke: 'M8 12H88V84H8Z M20 22H50V50H20Z M14 22H56 M14 50H56 M20 16V56 M50 16V56 M29 36a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M40 62H54V76H40Z M60 62H74V76H60Z',
-    fill: 'M20 62H34V76H20Z M62 24h20v3H62z M62 32h14v3H62z M62 40h18v3H62z',
+    stroke: 'M12 54a30 30 0 1 0 60 0a30 30 0 1 0 -60 0 M25 54a17 17 0 1 0 34 0a17 17 0 1 0 -34 0 M44 52L76 20 M76 20H88 M76 20V8',
+    fill: 'M36 54a6 6 0 1 0 12 0a6 6 0 1 0 -12 0',
   },
-  // Production: a frame, a play mark and the edit under it.
+  // Creative and production: a clapperboard, open, ready for the take.
   content: {
-    stroke: 'M8 12H88V62H8Z M8 72H88V84H8Z M30 72V84 M54 72V84 M72 72V84',
-    fill: 'M41 27L59 37L41 47Z M30 72H54V84H30Z',
+    stroke: 'M12 42H84V82H12Z M12 38V26L84 14V26Z',
+    fill: 'M24 24L36 22V34L24 36Z M48 20L60 18V30L48 32Z M72 16L84 14V26L72 28Z M40 52L58 62L40 72Z',
   },
-  // A campaign: what was spent against what came back, rising.
+  // Marketing: a megaphone. The message, sent out.
   campaigns: {
-    stroke: 'M12 12V84H88 M22 62H32V84H22Z M40 50H50V84H40Z M58 38H68V84H58Z M17 52L45 38L63 26L81 14',
-    fill: 'M76 26H86V84H76Z M78 11h6v6h-6z M42 35h6v6h-6z M60 23h6v6h-6z M14 49h6v6h-6z',
+    stroke: 'M14 40H32L66 20V76L32 56H14Z M20 56V74H32V56 M66 12V84 M76 34L88 26 M78 48H92 M76 62L88 70',
+    fill: 'M14 40H24V56H14Z',
   },
 };

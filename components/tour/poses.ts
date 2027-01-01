@@ -106,16 +106,16 @@ export const POSES: Pose[] = [
   pose(0.25, {
     cam: [0, 0.4, 27],
     rigPos: [5.2, 0, 0],
-    rigRot: [0.08, 0.5, 0],
+    rigRot: [0.06, 0.34, 0],
     block: blockForward,
     arc: techArc,
     slant: techSlant,
   }),
-  // It opens into the three layers of the work.
+  // It opens into the three layers of the work, and turns to face the viewer so each drawing can be read.
   pose(0.29, {
     cam: [0, 0.8, 28],
     rigPos: [5.2, 0, 0],
-    rigRot: [0.12, 0.62, 0],
+    rigRot: [0.07, 0.02, 0],
     block: blockForward,
     arc: techArc,
     slant: techSlant,
@@ -124,7 +124,7 @@ export const POSES: Pose[] = [
   pose(0.34, {
     cam: [0, 0.8, 28],
     rigPos: [5.2, 0, 0],
-    rigRot: [0.12, 0.82, 0],
+    rigRot: [0.07, -0.24, 0],
     block: blockForward,
     arc: techArc,
     slant: techSlant,

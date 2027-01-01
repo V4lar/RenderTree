@@ -73,7 +73,7 @@ function etching(name: DrawingName): THREE.CanvasTexture {
   c.scale(512 / 96, 512 / 96);
   c.strokeStyle = '#0b0b0c';
   c.fillStyle = '#0b0b0c';
-  c.lineWidth = 2.3;
+  c.lineWidth = 2.6;
   c.lineJoin = 'miter';
   c.stroke(new Path2D(drawing.stroke));
   c.fill(new Path2D(drawing.fill));
@@ -310,9 +310,9 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
   });
   // Where each slice stands when the Arc is open: stepped from the back left to the front right, like a hand of cards.
   const FAN: Vec[] = [
-    [-3.6, 1.6, -1.0],
-    [0, 0, 0.3],
-    [3.6, -1.6, 1.6],
+    [-4.1, 1.6, -0.4],
+    [0, 0, 0.2],
+    [4.1, -1.6, 0.8],
   ];
 
   // The T that lives in the gaps (guidelines, page 3): light, sitting just inside the metal.
@@ -459,7 +459,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
       const i = index - 1;
       mesh.visible = open >= 0.002;
       mesh.position.set(i * 0.42 * open, i * (third * U + 0.95 * open), i * -0.3 * open);
-      mesh.rotation.set(0, i * 0.3 * open, 0);
+      mesh.rotation.set(0, i * 0.16 * open, 0);
       etchMaterials[index].opacity = clamp01((open - 0.35) / 0.5) * 0.92;
     });
 

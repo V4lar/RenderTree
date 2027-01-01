@@ -88,7 +88,7 @@ The company name is the step where a browser turns code into a picture. The site
 - The six service drawings draw themselves line by line when they come into view.
 - After the tour, a band of large type: the three Technology groups in outline, the three Growth groups in solid, passing each other as the page moves.
 
-The six drawings live in `components/drawings.ts` as plain path data on a 96 grid. The tour etches them on the metal and the pages draw them as SVG (`components/Drawing.tsx`), so both sides of the company share one set. Rule for any change: Technology and Growth get the same weight. Three drawings each, the same size, the same place in the layout.
+The six drawings (a page with a phone, a system joined to its departments, a processor, a target, a clapperboard, a megaphone) live in `components/drawings.ts` as plain path data on a 96 grid. The tour etches them on the metal and the pages draw them as SVG (`components/Drawing.tsx`), so both sides of the company share one set. Rule for any change: Technology and Growth get the same weight. Three drawings each, the same size, the same place in the layout.
 
 Where things are:
 

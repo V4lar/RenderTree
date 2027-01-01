@@ -8,7 +8,7 @@ export function Drawing({ name, className }: { name: DrawingName; className?: st
   return (
     <svg className={className} viewBox="0 0 96 96" fill="none" aria-hidden="true" focusable="false" data-drawing>
       {strokes.map((d) => (
-        <path key={d} d={d} pathLength={1} stroke="currentColor" strokeWidth="2" strokeLinejoin="miter" />
+        <path key={d} d={d} pathLength={1} stroke="currentColor" strokeWidth="2.5" strokeLinejoin="miter" />
       ))}
       <path d={drawing.fill} fill="currentColor" data-drawing-fill />
     </svg>
