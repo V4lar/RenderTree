@@ -3,7 +3,7 @@
 //   RESEND_API_KEY   the key from the Resend account
 //   CONTACT_TO       the address that receives the messages
 //   CONTACT_FROM     optional. The sender, on a domain verified in Resend. Defaults to Resend's test sender.
-// Until the first two are set, this route answers 503 and the contact page does not show the form.
+// Until the first two are set, this route answers 503 and the form writes a WhatsApp message instead.
 
 const limits = { name: 120, company: 160, email: 200, phone: 40, message: 4000 };
 const sides = ['Technology', 'Growth', 'Both'];
@@ -31,8 +31,11 @@ export async function POST(request: Request) {
   const phone = clean(data.phone, limits.phone);
   const message = clean(data.message, limits.message);
   const side = sides.includes(clean(data.side, 20)) ? clean(data.side, 20) : 'Not chosen';
+  const services = Array.isArray(data.services) ? data.services.map((item) => clean(item, 60)).filter(Boolean).slice(0, 12) : [];
+  const stage = clean(data.stage, 80);
+  const timing = clean(data.timing, 40);
 
-  if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return Response.json({ ok: false, reason: 'invalid' }, { status: 400 });
   }
 
@@ -41,9 +44,11 @@ export async function POST(request: Request) {
     `Company: ${company || 'Not given'}`,
     `Email: ${email}`,
     `Phone: ${phone || 'Not given'}`,
-    `Interested in: ${side}`,
+    `Needs: ${side}${services.length ? ` (${services.join(', ')})` : ''}`,
+    `Where they are: ${stage || 'Not given'}`,
+    `When: ${timing || 'Not given'}`,
     '',
-    message,
+    message || '(No message)',
   ].join('\n');
 
   try {

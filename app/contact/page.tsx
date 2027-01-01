@@ -12,39 +12,22 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   const { contact, phones } = site;
-  // The form appears once the email settings exist (see app/api/contact/route.ts). Until then, the phone lines.
+  // With the email settings in place (see app/api/contact/route.ts) the form sends an email.
+  // Without them it writes the answers into a WhatsApp message instead, so it works either way.
   const formOn = Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_TO);
   return (
     <>
       <main id="main">
         <PageHero label={contact.hero.label} lines={contact.hero.lines} body={contact.hero.body} piece="slant">
-          {formOn ? (
-            <>
-              <ContactForm copy={contact.form} phones={phones} />
-              <p className={s.orCall}>
-                <span className="label">{contact.form.orCall}</span>
-                {phones.map((phone) => (
-                  <a key={phone.href} href={phone.href}>
-                    {phone.place} {phone.display}
-                  </a>
-                ))}
-              </p>
-            </>
-          ) : (
-            <ul className={s.lines} data-reveal-group>
-              {phones.map((phone) => (
-                <li key={phone.href}>
-                  <a className={s.phone} href={phone.href}>
-                    <span className="label">{phone.place}</span>
-                    <span className={s.phoneNumber}>{phone.display}</span>
-                    <span className={s.phoneArrow} aria-hidden="true">
-                      &rarr;
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          <ContactForm copy={contact.form} phones={phones} mode={formOn ? 'email' : 'direct'} />
+          <p className={s.orCall}>
+            <span className="label">{contact.form.orCall}</span>
+            {phones.map((phone) => (
+              <a key={phone.href} href={phone.href}>
+                {phone.place} {phone.display}
+              </a>
+            ))}
+          </p>
         </PageHero>
 
         <section className={s.paper} aria-labelledby="start-title">

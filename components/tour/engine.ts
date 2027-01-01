@@ -27,9 +27,9 @@ const HOME: Record<Name, [number, number]> = {
   slant: [18, -29],
 };
 
-function extrude(shape: THREE.Shape, cx: number, cy: number, bevel = true): THREE.ExtrudeGeometry {
+function extrude(shape: THREE.Shape, cx: number, cy: number, bevel = true, depth = DEPTH): THREE.ExtrudeGeometry {
   const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: DEPTH,
+    depth,
     bevelEnabled: bevel,
     bevelThickness: BEVEL,
     bevelSize: BEVEL,
@@ -37,17 +37,30 @@ function extrude(shape: THREE.Shape, cx: number, cy: number, bevel = true): THRE
     bevelSegments: 3,
     curveSegments: 56,
   });
-  geometry.translate(-cx, -cy, -DEPTH / 2);
+  geometry.translate(-cx, -cy, -depth / 2);
   geometry.scale(U, U, U);
   return geometry;
 }
 
 // The same piece as bare structure: only its edges.
-function wireframe(shape: THREE.Shape, cx: number, cy: number): THREE.EdgesGeometry {
+function wireframe(shape: THREE.Shape, cx: number, cy: number): THREE.BufferGeometry {
   const solid = extrude(shape, cx, cy, false);
   const edges = new THREE.EdgesGeometry(solid, 20);
   solid.dispose();
-  return edges;
+  // Plus ribs: the outline repeated through the depth, like the frame of a hull. Structure, not just a silhouette.
+  const outline = shape.getPoints(28);
+  const points: number[] = Array.from(edges.getAttribute('position').array as Float32Array);
+  [-0.3, -0.1, 0.1, 0.3].forEach((at) => {
+    for (let i = 0; i < outline.length; i += 1) {
+      const a = outline[i];
+      const b = outline[(i + 1) % outline.length];
+      points.push((a.x - cx) * U, (a.y - cy) * U, at * DEPTH * U, (b.x - cx) * U, (b.y - cy) * U, at * DEPTH * U);
+    }
+  });
+  edges.dispose();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  return geometry;
 }
 
 // A service drawing etched in ink, ready to sit on a metal face.
@@ -187,6 +200,18 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     envMapIntensity: 0.9,
     clippingPlanes: [cut],
   });
+  // The faces of the R hold the brand amber, flat and certain, the way the mark looks on paper.
+  // The sides stay metal. Together: the printed logo, with depth.
+  const face = new THREE.MeshStandardMaterial({
+    color: 0x8a5c00,
+    metalness: 0,
+    roughness: 0.92,
+    envMapIntensity: 0.08,
+    emissive: AMBER,
+    emissiveIntensity: 0.46,
+    clippingPlanes: [cut],
+  });
+  const metal = [face, amber];
   const graphite = new THREE.MeshStandardMaterial({ color: GRAPHITE, metalness: 1, roughness: 0.5, envMapIntensity: 1.1 });
   const wire = new THREE.LineBasicMaterial({ color: 0xf5f3ee, transparent: true, opacity: 0, fog: false });
   const link = new THREE.LineBasicMaterial({ color: 0xffb000, transparent: true, opacity: 0, fog: false });
@@ -209,12 +234,12 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
   };
 
   // Block: one solid, and the same volume as three layers for the Technology station.
-  const blockSolid = new THREE.Mesh(keep(extrude(blockShape(), HOME.block[0], HOME.block[1])), amber);
+  const blockSolid = new THREE.Mesh(keep(extrude(blockShape(), HOME.block[0], HOME.block[1])), metal);
   groups.block.add(blockSolid);
   const third = 100 / 3;
   const slabs = [-1, 0, 1].map((i) => {
     const y0 = -50 + (i + 1) * third;
-    const mesh = new THREE.Mesh(keep(extrude(blockShape(y0, y0 + third), HOME.block[0], y0 + third / 2)), amber);
+    const mesh = new THREE.Mesh(keep(extrude(blockShape(y0, y0 + third), HOME.block[0], y0 + third / 2)), metal);
     mesh.visible = false;
     groups.block.add(mesh);
     return mesh;
@@ -222,7 +247,17 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
   // Arc: the piece itself, and two rings behind it for the Growth station.
   const arcGeometry = keep(extrude(arcShape(), HOME.arc[0], HOME.arc[1]));
-  groups.arc.add(new THREE.Mesh(arcGeometry, amber));
+  const arcSolid = new THREE.Mesh(arcGeometry, metal);
+  groups.arc.add(arcSolid);
+  // And the same volume as three slices through its depth, for the Growth station: the Arc divides the way the Block does.
+  const SLICE = DEPTH / 3;
+  const slices = [-1, 0, 1].map((i) => {
+    const mesh = new THREE.Mesh(keep(extrude(arcShape(), HOME.arc[0], HOME.arc[1], true, SLICE)), metal);
+    mesh.position.z = i * SLICE * U;
+    mesh.visible = false;
+    groups.arc.add(mesh);
+    return mesh;
+  });
   const rings = [1, 2].map(() => {
     const mesh = new THREE.Mesh(arcGeometry, graphite);
     mesh.visible = false;
@@ -230,7 +265,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     return mesh;
   });
 
-  groups.slant.add(new THREE.Mesh(keep(extrude(slantShape(), HOME.slant[0], HOME.slant[1])), amber));
+  groups.slant.add(new THREE.Mesh(keep(extrude(slantShape(), HOME.slant[0], HOME.slant[1])), metal));
 
   // The same three pieces as structure, and the tree that holds them: root, then one branch each.
   const wires = [
@@ -266,24 +301,19 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     mesh.add(face);
   });
 
-  // Growth gets the same treatment: three plates the Arc sends out, one for each part of the work.
-  const TILE = 2.5;
-  const TILE_HOME: Vec[] = [
-    [3.7, 3.5, 1.3],
-    [5.3, 0, 1.9],
-    [3.7, -3.5, 1.3],
-  ];
-  const tileGeometry = keep(new THREE.BoxGeometry(TILE, TILE, 0.34));
-  const tileFace = keep(new THREE.PlaneGeometry(TILE - 0.34, TILE - 0.34));
-  const tiles = TILE_HOME.map((_, index) => {
-    const mesh = new THREE.Mesh(tileGeometry, amber);
-    const face = new THREE.Mesh(tileFace, etchMaterials[index + 3]);
-    face.position.set(0, 0, 0.17 + 0.012);
-    mesh.add(face);
-    mesh.visible = false;
-    groups.arc.add(mesh);
-    return mesh;
+  // Growth gets the same treatment: each slice of the Arc carries its drawing, on the part of its face that stays in view.
+  const sliceFace = keep(new THREE.PlaneGeometry(2.15, 2.15));
+  slices.forEach((mesh, index) => {
+    const drawing = new THREE.Mesh(sliceFace, etchMaterials[index + 3]);
+    drawing.position.set(-1.38, 0, (SLICE / 2 + BEVEL) * U + 0.012);
+    mesh.add(drawing);
   });
+  // Where each slice stands when the Arc is open: stepped from the back left to the front right, like a hand of cards.
+  const FAN: Vec[] = [
+    [-3.6, 1.6, -1.0],
+    [0, 0, 0.3],
+    [3.6, -1.6, 1.6],
+  ];
 
   // The T that lives in the gaps (guidelines, page 3): light, sitting just inside the metal.
   const teeMaterial = new THREE.MeshBasicMaterial({ color: 0xf5f3ee, transparent: true, opacity: 0, fog: false });
@@ -399,11 +429,11 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     const reach0 = 7.4 * state.rigScale * fit;
     const level = rigY + mix(-reach0, reach0, rendered);
     cut.constant = rendered > 0.999 ? 1e4 : level;
-    wire.opacity = Math.min(1, unseen * 1.6) * 0.9;
+    // As structure the lines are bright. Once the metal is there they stay as a fine drawn edge: it keeps the shape crisp.
+    wire.opacity = mix(0.24, 0.9, Math.min(1, unseen * 1.6));
     link.opacity = Math.min(1, unseen * 1.6) * 0.8;
-    wires.forEach((mesh) => {
-      mesh.visible = unseen > 0.002;
-    });
+    wires[0].visible = state.slabs < 0.002;
+    wires[1].visible = state.rings < 0.002;
     branches.visible = unseen > 0.002;
     if (branches.visible) {
       // An elbow from the root to each piece: across, then down, like a tree drawn in a document.
@@ -439,24 +469,25 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     rings.forEach((mesh, index) => {
       const k = index + 1;
       mesh.visible = reach >= 0.002;
-      mesh.scale.setScalar(1 + k * 0.36 * reach);
+      mesh.scale.setScalar(1 + k * 0.3 * reach);
       mesh.position.set(0, 0, -k * 1.5 * reach);
     });
 
-    // And three plates travel out along the rings, turned to face the viewer.
+    // And the Arc itself opens into its three slices, each far enough from the next to show its face.
     const out = ease(clamp01(reach));
-    tiles.forEach((mesh, index) => {
-      const home = TILE_HOME[index];
-      mesh.visible = reach >= 0.02;
-      mesh.position.set(home[0] * out, home[1] * out, mix(0.4, home[2], out));
-      mesh.rotation.set(0, 0.34 * out, (index - 1) * -0.1 * out);
-      mesh.scale.setScalar(mix(0.3, 1, out));
+    arcSolid.visible = reach < 0.002;
+    slices.forEach((mesh, index) => {
+      const fan = FAN[index];
+      mesh.visible = reach >= 0.002;
+      mesh.position.set(fan[0] * out, fan[1] * out, (index - 1) * SLICE * U + fan[2] * out);
+      mesh.rotation.set(0, (index - 1) * -0.08 * out, 0);
       etchMaterials[index + 3].opacity = clamp01((reach - 0.45) / 0.45) * 0.92;
     });
 
     // Faces tilted up to the ceiling catch too much light and wash out. Hold them back.
     const tilt = clamp01(Math.abs(state.rigRot[0]) / (Math.PI / 2));
     amber.envMapIntensity = 0.9 * (1 - 0.5 * tilt);
+    face.envMapIntensity = 0.08 * (1 - 0.5 * tilt);
 
     // The T shows only while the R is whole.
     tee.visible = state.tee > 0.002;
@@ -482,7 +513,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
 
     // Screen positions for the small labels that sit beside the layers and the rings.
     const slabAnchors = slabs.map((mesh) => project(mesh, [1.9, 0, 1.2], open));
-    const ringAnchors = tiles.map((mesh) => project(mesh, [TILE / 2 + 0.25, 0, 0.2], reach));
+    const ringAnchors = slices.map((mesh) => project(mesh, [-2.55, -2.8, (SLICE / 2) * U], reach));
     // One result: each piece is named where it stands.
     const together = clamp01((progress - 0.645) / 0.02) * clamp01((0.708 - progress) / 0.016);
     const front = (DEPTH / 2) * U;
@@ -526,8 +557,8 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
         if (hit) return { kind: 'slab', index: slabs.indexOf(hit.object as (typeof slabs)[number]) };
       }
       if (reached > 0.6) {
-        const hit = ray.intersectObjects(tiles, false)[0];
-        if (hit) return { kind: 'tile', index: tiles.indexOf(hit.object as (typeof tiles)[number]) };
+        const hit = ray.intersectObjects(slices, false)[0];
+        if (hit) return { kind: 'tile', index: slices.indexOf(hit.object as (typeof slices)[number]) };
       }
       return null;
     },
@@ -540,6 +571,7 @@ export function createEngine(canvas: HTMLCanvasElement): Engine {
     dispose() {
       geometries.forEach((g) => g.dispose());
       amber.dispose();
+      face.dispose();
       graphite.dispose();
       teeMaterial.dispose();
       dustMaterial.dispose();

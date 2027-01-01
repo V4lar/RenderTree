@@ -1,44 +1,39 @@
-/* The tour of one service. Stacked and fully drawn by default; a pinned route when the script adds .live. */
+/* The tour of one service. By default (no script, or reduced motion) it is a plain list of steps followed by the
+   four finished screens. When the script adds .live it becomes one pinned screen with the device in the middle. */
 
 .track {
   --p: 1;
-  --o: 0;
+  --line: rgba(245, 243, 238, 0.62);
+  --soft: rgba(245, 243, 238, 0.4);
+  --faint: rgba(245, 243, 238, 0.16);
+  --dh: min(72vh, 720px);
+  --dw: min(52vw, 100vh, 940px);
   position: relative;
   background: var(--ink);
   color: var(--paper);
 }
 
 .stage {
-  position: relative;
+  display: grid;
+  gap: clamp(36px, 5vw, 80px);
+  padding: clamp(48px, 6vw, 110px) var(--margin);
 }
 
 .heading {
-  padding: clamp(40px, 5vw, 80px) var(--margin) 0;
   color: var(--amber);
 }
 
-.panel {
-  position: relative;
+.steps {
   display: grid;
-  grid-template-columns: minmax(0, 40fr) minmax(0, 52fr);
-  column-gap: 6%;
-  align-items: center;
-  padding: clamp(40px, 6vw, 110px) var(--margin);
-  border-block-end: 1px solid var(--rule-on-ink);
-}
-
-.ghost,
-.route,
-.station,
-.hint {
-  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: clamp(24px, 3vw, 48px);
 }
 
 .words {
-  position: relative;
   display: grid;
+  align-content: start;
   justify-items: start;
-  gap: clamp(12px, 1.4vw, 26px);
+  gap: clamp(10px, 1.1vw, 20px);
 }
 
 .count {
@@ -48,7 +43,7 @@
 .title {
   margin: 0;
   font-weight: 700;
-  font-size: clamp(44px, 7.4vw, 152px);
+  font-size: clamp(34px, 4vw, 72px);
   line-height: 0.95;
   letter-spacing: -0.05em;
 }
@@ -57,91 +52,191 @@
   margin: 0;
   max-inline-size: 19em;
   color: var(--paper-dim);
-  font-size: clamp(18px, 1.7vw, 34px);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  font-size: clamp(17px, 1.3vw, 24px);
+  line-height: 1.32;
+  letter-spacing: -0.012em;
 }
 
-.scene {
+.rig {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(40px, 5vw, 80px) clamp(24px, 3vw, 48px);
+  align-items: start;
+  justify-items: center;
+}
+
+.device {
   position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  font-size: calc(var(--dw) / 37);
 }
 
-.sceneSvg {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  max-block-size: 62vh;
-  overflow: visible;
+[data-shell='phone'] .device {
+  font-size: calc(var(--dh) / 35);
 }
 
-/* ---- The shapes. --d is how far this one shape has come, from its own start time. */
-
-.stroke,
-.fill,
-.bar,
-.text,
-.big {
-  --d: clamp(0, calc((var(--p) - var(--a)) / 0.22), 1);
+.caption {
+  color: var(--paper-mute);
 }
 
-.stroke {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linejoin: miter;
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc((1 - var(--d)) * 1px);
+/* ---- The shells */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--dw);
+  aspect-ratio: 16 / 10.6;
+  border: 1.5px solid var(--paper);
+  background: var(--ink);
 }
 
-.fill {
-  fill: currentColor;
-  opacity: var(--d);
-}
-
-.bar {
-  fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transform: scaleY(var(--d));
-}
-
-.text {
-  fill: currentColor;
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  flex: none;
+  padding: 0.65em 0.9em;
+  border-block-end: 1px solid var(--line);
   font-family: var(--mono);
-  letter-spacing: 0.06em;
-  opacity: var(--d);
+  font-size: 0.66em;
+  letter-spacing: 0.05em;
+  color: var(--soft);
 }
 
-.big {
-  fill: currentColor;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  opacity: var(--d);
+.chrome i {
+  inline-size: 0.75em;
+  block-size: 0.75em;
+  border: 1px solid var(--line);
 }
 
-.paper {
-  color: var(--paper);
+.chrome span {
+  margin-inline-start: 0.6em;
 }
 
-.dim {
-  color: rgba(245, 243, 238, 0.34);
+.browser .chrome span {
+  flex: 1;
+  padding: 0.35em 0.8em;
+  border: 1px solid var(--faint);
 }
 
-.amber {
+.phone {
+  inline-size: auto;
+  block-size: var(--dh);
+  aspect-ratio: 9 / 18.4;
+  border-width: 2px;
+}
+
+.phone .chrome {
+  justify-content: center;
+  padding-block: 0.9em 0.5em;
+  border: 0;
+}
+
+.phone .chrome i,
+.phone .chrome span {
+  display: none;
+}
+
+.phone .chrome::before {
+  content: '';
+  inline-size: 28%;
+  block-size: 0.35em;
+  background: var(--line);
+}
+
+/* A board has no machine around it: corner marks, like a sheet pinned up. */
+.board {
+  border: 1px dashed var(--soft);
+}
+
+.board .chrome i {
+  display: none;
+}
+
+.board .chrome span {
+  margin: 0;
   color: var(--amber);
 }
 
-/* ---- Live: one screen, pinned, and a route that runs through it */
+/* A system window keeps a menu down its left side. */
+.window .screen {
+  padding-inline-start: calc(20% + 1.2em);
+  background:
+    linear-gradient(var(--line), var(--line)) 20% 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 1.1em, var(--faint) 1.1em calc(1.1em + 2px), transparent calc(1.1em + 2px) 2.2em) 1.2em 1.4em / 12% 9em no-repeat;
+}
+
+.screen {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  padding: 1.1em 1.2em;
+  overflow: hidden;
+}
+
+.pages {
+  display: flex;
+  block-size: 100%;
+  transform: translate3d(calc(var(--page, 0) * -100% - var(--page, 0) * 1.2em), 0, 0);
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.page {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85em;
+  margin-inline-end: 1.2em;
+  min-inline-size: 0;
+}
+
+/* In the plain list every page of a screen would sit in one row, so only the last one is shown. */
+.track:not(.live) .page:not(:last-child) {
+  display: none;
+}
+
+/* The second window: the system, the team or the source behind the screen. */
+.side {
+  display: grid;
+  gap: 0.8em;
+  inline-size: min(100%, 17em);
+  padding: 1em;
+  border: 1px solid var(--line);
+  background: var(--ink);
+}
+
+.sideTitle {
+  margin: 0;
+  padding-block-end: 0.6em;
+  border-block-end: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.68em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.wire,
+.rail,
+.hint {
+  display: none;
+}
+
+/* ---- Live */
 
 .live {
   block-size: calc(var(--screens) * 100vh);
 }
 
 .live .stage {
+  display: block;
   position: sticky;
   inset-block-start: 0;
   block-size: 100vh;
   block-size: 100svh;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -149,106 +244,169 @@
   position: absolute;
   inset: calc(var(--nav) + clamp(14px, 2vw, 34px)) auto auto var(--margin);
   z-index: 2;
-  padding: 0;
 }
 
-.live .strip {
-  position: relative;
-  display: flex;
-  inline-size: calc(var(--count) * 100vw);
-  block-size: 100%;
-  will-change: transform;
-}
-
-.live .panel {
-  flex: 0 0 100vw;
-  block-size: 100%;
-  padding: calc(var(--nav) + clamp(36px, 5vw, 80px)) var(--margin) 20vh;
-  border: 0;
-}
-
-/* A large numeral behind each station, moving more slowly than the rest: depth without decoration. */
-.live .ghost {
+.live .steps {
   display: block;
   position: absolute;
-  inset: 50% auto auto 24%;
-  margin: 0;
-  font-weight: 700;
-  font-size: min(78vh, 62vw);
-  line-height: 0.8;
-  letter-spacing: -0.06em;
-  color: var(--graphite);
-  transform: translate3d(calc(var(--o) * 34vw), -54%, 0);
-  pointer-events: none;
+  inset: 0 auto 0 var(--margin);
+  inline-size: min(34vw, 560px);
+  z-index: 2;
 }
 
 .live .words {
-  transform: translate3d(calc(var(--o) * 9vw), 0, 0);
+  position: absolute;
+  inset: 50% 0 auto 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, calc(-50% + 34px), 0);
+  transition: opacity 0.45s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.45s;
 }
 
-.live .title [data-text] {
-  --r: clamp(0, calc(var(--p) * 1.5 - 0.1), 1);
+.live .words[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, -50%, 0);
+  transition-delay: 0.12s, 0.12s, 0s;
+}
+
+.live .title {
+  font-size: clamp(44px, 6.6vw, 132px);
 }
 
 .live .body {
-  opacity: clamp(0, calc(var(--p) * 2.4 - 0.5), 1);
+  font-size: clamp(18px, 1.6vw, 30px);
 }
 
-.live .scene {
-  transform: translate3d(calc(var(--o) * -7vw), 0, 0);
+.live .world {
+  position: absolute;
+  inset: calc(var(--nav) + 12px) 0 clamp(84px, 12vh, 130px) 40vw;
+  display: grid;
+  place-items: center;
+  perspective: 1700px;
+  perspective-origin: 50% 46%;
 }
 
-.live .route {
+.live .rig {
   display: block;
+  position: relative;
+  inline-size: var(--dw);
+  block-size: calc(var(--dw) / 16 * 10.6);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.live[data-shell='phone'] .rig {
+  inline-size: calc(var(--dh) / 18.4 * 9);
+  block-size: var(--dh);
+}
+
+.live .device {
   position: absolute;
   inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
+  display: block;
+  transform-style: preserve-3d;
+  will-change: opacity;
 }
 
-.ground {
-  fill: none;
-  stroke: rgba(245, 243, 238, 0.16);
-  stroke-width: 1;
+.live .shell {
+  position: absolute;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  box-shadow: 0 2.6em 6em rgba(0, 0, 0, 0.6);
 }
 
-.line {
-  fill: none;
-  stroke: var(--amber);
-  stroke-width: 2;
+.live .caption {
+  display: none;
 }
 
-.node {
-  fill: var(--ink);
-  stroke: var(--paper-dim);
-  stroke-width: 1.5;
+.live .side {
+  position: absolute;
+  inset: auto -3.2em -2.6em auto;
+  z-index: 2;
+  opacity: clamp(0, calc((var(--p) - 0.36) / 0.14), 1);
+  transform: translate3d(calc((1 - clamp(0, calc((var(--p) - 0.36) / 0.2), 1)) * 3em), 0, 90px);
+  box-shadow: 0 1.8em 4em rgba(0, 0, 0, 0.6);
 }
 
-.node.passed {
-  fill: var(--amber);
-  stroke: var(--amber);
+.live[data-shell='phone'] .side {
+  inset: 22% auto auto calc(100% + 2.6em);
 }
 
-.traveller {
-  fill: var(--paper);
-}
-
-.live .station {
+/* The line between the two windows, and what travels along it. */
+.live[data-shell='phone'] .wire {
   display: block;
   position: absolute;
-  inset: calc(var(--level) + 18px) auto auto 50%;
-  margin: 0;
-  transform: translateX(-50%);
-  color: var(--paper-dim);
-  white-space: nowrap;
+  inset: 2.4em 100% auto auto;
+  inline-size: 2.6em;
+  block-size: 2px;
+  background: var(--amber);
+  opacity: clamp(0, calc((var(--p) - 0.5) / 0.1), 1);
+}
+
+.live[data-shell='phone'] .wire::after {
+  content: '';
+  position: absolute;
+  inset: -4px auto auto 0;
+  inline-size: 10px;
+  block-size: 10px;
+  background: var(--paper);
+  animation: travel 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+@keyframes travel {
+  from {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(2.2em);
+    opacity: 0;
+  }
+}
+
+/* The rail: where you are in the work. */
+.live .rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: clamp(8px, 1vw, 18px);
+  position: absolute;
+  inset: auto var(--margin) clamp(22px, 3.4vh, 44px) var(--margin);
+  z-index: 2;
+}
+
+.rail li {
+  position: relative;
+  padding-block-start: 12px;
+  border-block-start: 2px solid var(--faint);
+  color: var(--paper-mute);
+  transition: color 0.4s ease;
+}
+
+.rail li::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto 0;
+  block-size: 2px;
+  background: var(--amber);
+  transform-origin: left;
+  transform: scaleX(var(--s, 0));
+}
+
+.rail li[data-on] {
+  color: var(--paper);
 }
 
 .live .hint {
   display: block;
   position: absolute;
-  inset: auto var(--margin) clamp(18px, 2.4vw, 40px) auto;
-  margin: 0;
+  inset: calc(var(--nav) + clamp(14px, 2vw, 34px)) var(--margin) auto auto;
   color: var(--paper-mute);
   transition: opacity 0.4s ease;
 }
@@ -257,36 +415,60 @@
   opacity: 0;
 }
 
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  .panel {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 28px;
+/* ---- Tablets upright and phones: the device above, the words below */
+
+@media (max-aspect-ratio: 1/1) {
+  .track {
+    --dh: min(46svh, 520px);
+    --dw: min(84vw, 62svh, 760px);
   }
 
-  .scene {
-    order: -1;
+  .live .world {
+    inset: calc(var(--nav) + 34px) 0 auto 0;
+    block-size: 56svh;
   }
 
-  .live .panel {
-    align-content: center;
-    padding-block: calc(var(--nav) + 44px) 22vh;
-    row-gap: 18px;
+  .live .steps {
+    inset: auto var(--margin) clamp(78px, 11svh, 120px) var(--margin);
+    inline-size: auto;
+    block-size: 23svh;
   }
 
-  .live .sceneSvg {
-    max-block-size: 34vh;
-    margin-inline: auto;
+  .live .words {
+    inset: auto 0 0 0;
+    transform: translate3d(0, 24px, 0);
   }
 
-  .live .ghost {
+  .live .words[data-on] {
+    transform: none;
+  }
+
+  .live .title {
+    font-size: clamp(36px, 9.6vw, 84px);
+  }
+
+  .live .body {
+    font-size: clamp(16px, 2.5vw, 24px);
+  }
+
+  .live .hint {
     display: none;
   }
 
-  .title {
-    font-size: clamp(40px, 12vw, 80px);
+  .live .side,
+  .live[data-shell='phone'] .side {
+    inset: auto -1.4em -1.8em auto;
+    font-size: 0.86em;
   }
 
-  .body {
-    font-size: 17px;
+  .live[data-shell='phone'] .wire {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .rail span {
+    font-size: 9px;
+    letter-spacing: 0.04em;
   }
 }

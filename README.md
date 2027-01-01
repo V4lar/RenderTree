@@ -47,13 +47,14 @@ Each station has one line of text. Details live on the inner pages.
 
 ### Service tours
 
-Each of the thirteen services has its own page, `/services/<group>/<service>`, and its own tour: a route that runs from left to right with one station per step of the work. Scrolling moves along the route, rests at each station, and draws that station's picture as you arrive: first as lines, then filled in.
+Each of the thirteen services has its own page, `/services/<group>/<service>`, and its own tour. The thing being made stays in the middle of the screen and the scroll takes you through it: a phone for an app, a browser for a website, the system's own window for software, a board for work that has no screen. Each step changes what is on that screen, draws it as structure, fills it in, and moves the camera. Some steps bring a second window in beside the first (the kitchen system an order lands in, the limits an assistant works under).
 
-- `components/service/ServiceTour.tsx` the route, the stations and the scroll.
-- `components/service/scenes.ts` eleven kinds of picture (a list, a phone or browser or system screen, a flow, a table, a chart, a calendar, a storyboard, a brand sheet, a monitor, a choice, a handover). Each step of each service picks one and gives it its own words, in `content/en/services.ts`.
-- With reduced motion or no script, the stations are stacked down the page, fully drawn.
+- `content/en/tours.ts` what each service shows: its shell and four screens. Every name and figure on those screens is a made-up illustration of an interface, not a client result.
+- `components/service/blocks.tsx` the interface parts a screen is built from (rows, cards, a chart, a table, a chat, a calendar, and so on).
+- `components/service/ServiceTour.tsx` the pinned stage, the camera and the scroll. It reads its position from the page on every frame, so it cannot get stuck when arriving from another tour.
+- With reduced motion or no script, the steps are listed and the four screens are shown complete.
 
-In the home tour, the three Technology layers and the three Growth plates can be clicked, as well as their labels. They open the group page; each service on a group page has a "Take the tour" button.
+In the home tour, the three Technology layers and the three slices of the Arc can be clicked, as well as their labels. They open the group page; each service on a group page has a "Take the tour" button.
 
 ### Service detail
 
@@ -64,13 +65,18 @@ All the copy for the service pages is in `content/en/services.ts`. Every block t
 
 ### Contact form
 
-`components/ContactForm.tsx` posts to `app/api/contact/route.ts`, which sends the message by email through Resend (resend.com). It is off until these are set in the hosting dashboard (Vercel: Project, Settings, Environment Variables), followed by a redeploy:
+Three short steps: what you need, where you are, where we reply. The first answer decides which services the next question offers. Contact details are asked last. The two phone lines stay on the page beside the form.
 
-- `RESEND_API_KEY` the key from the Resend account
-- `CONTACT_TO` the address that receives the messages
-- `CONTACT_FROM` optional: the sender, on a domain verified in Resend
+`components/ContactForm.tsx` works in one of two ways:
 
-Without the first two, the contact page shows the phone lines as before and the route answers 503. Not tested: a real send. It was only run with a made-up key, which correctly ends in the "not sent, call instead" message.
+- With email set up, it posts to `app/api/contact/route.ts`, which sends the answers through Resend (resend.com). Set these in the hosting dashboard (Vercel: Project, Settings, Environment Variables) and redeploy: `RESEND_API_KEY`, `CONTACT_TO` (the address that receives), and optionally `CONTACT_FROM` (a sender on a domain verified in Resend).
+- Without them, it writes the answers into a WhatsApp message to the office the visitor picks, and the visitor presses send there. This assumes the two phone numbers are on WhatsApp.
+
+Not tested: a real email send, and a real WhatsApp delivery.
+
+### Scroll
+
+`components/Scroll.tsx` sets the pace for the whole site: each wheel step moves the page less than the browser default, and one hard flick cannot move it more than about a fifth of a screen. Change `wheelMultiplier`, `lerp` and the `limit` there if the pace needs adjusting.
 
 ### One idea, carried through: structure first, then surface
 

@@ -18,7 +18,7 @@ export function Nav() {
       const y = window.scrollY;
       setSolid(y > 24);
       // Inside the home tour the bar stays: the scroll there is the tour, not a page.
-      const inTour = Boolean(document.querySelector('.tour-live')) && pathname === '/' && y < window.innerHeight * 10.5;
+      const inTour = Boolean(document.querySelector('.tour-live')) && pathname === '/' && y < window.innerHeight * 13;
       setHidden(!inTour && y > last && y > 240);
       last = y;
     };

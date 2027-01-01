@@ -358,7 +358,7 @@
 /* Live tour: one pinned screen, the scroll drives the scene. */
 
 :global(.tour-live) .track {
-  block-size: 1150vh;
+  block-size: 1400vh;
 }
 
 /* The mark's grid, laid over the screen: stem 30, gap 6, field 56, and the 52 / 6 / 42 split. */
@@ -440,6 +440,12 @@
 :global(.tour-live) .scan span:last-child {
   background: var(--amber);
   color: var(--ink);
+}
+
+/* The Growth labels hang below slices of amber, so each stands on its own ink plate. */
+:global(.tour-live) .tag[data-tag='ring'] {
+  padding: 8px 12px 10px;
+  background: var(--ink);
 }
 
 /* A label is a way in to its service */

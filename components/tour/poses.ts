@@ -135,7 +135,7 @@ export const POSES: Pose[] = [
   pose(0.42, {
     cam: [0, 0, 25],
     rigPos: [4.2, 0, 0],
-    rigRot: [-0.08, -0.5, 0],
+    rigRot: [-0.06, -0.42, 0],
     block: growthBlock,
     arc: arcForward,
     slant: growthSlant,
@@ -143,9 +143,9 @@ export const POSES: Pose[] = [
   }),
   // It sends out rings: reach.
   pose(0.46, {
-    cam: [0, 0, 28.5],
-    rigPos: [4.2, 0, 0],
-    rigRot: [-0.08, -0.6, 0],
+    cam: [0, 0, 31],
+    rigPos: [5.6, 0, 0],
+    rigRot: [-0.04, -0.12, 0],
     block: growthBlock,
     arc: arcForward,
     slant: growthSlant,
@@ -153,9 +153,9 @@ export const POSES: Pose[] = [
     warm: 1,
   }),
   pose(0.5, {
-    cam: [0, 0, 28.5],
-    rigPos: [4.2, 0, 0],
-    rigRot: [-0.08, -0.78, 0],
+    cam: [0, 0, 31],
+    rigPos: [5.6, 0, 0],
+    rigRot: [-0.04, -0.24, 0],
     block: growthBlock,
     arc: arcForward,
     slant: growthSlant,

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { ServiceTour } from '@/components/service/ServiceTour';
+import { TOURS } from '@/content/en/tours';
 import { GROUPS, findGroup, groupSlug, itemHref, itemSlug, servicePage } from '@/content/en/services';
 import s from '../group.module.css';
 
@@ -55,7 +56,7 @@ export default async function ItemPage({ params }: Props) {
           piece={group.line === 'technology' ? 'block' : 'arc'}
         />
 
-        <ServiceTour steps={item.steps} label={servicePage.tour} hint={servicePage.hint} />
+        <ServiceTour key={item.name} steps={item.steps} plan={TOURS[item.name]} label={servicePage.tour} hint={servicePage.hint} />
 
         <section className={`${s.item} ${s.arrive}`} aria-labelledby="arrive-title">
           <p className={`label ${s.slate}`} data-reveal="rise">

@@ -31,7 +31,19 @@ export function Scroll() {
     gsap.registerPlugin(ScrollTrigger);
 
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
-    const lenis = new Lenis({ lerp: 0.085, anchors: true });
+    // A calm scroll. Each wheel step moves the page less, the page eases towards where it is going,
+    // and one hard flick cannot throw the page further than a screen and a bit: the site never runs away.
+    const lenis = new Lenis({
+      lerp: 0.07,
+      wheelMultiplier: 0.72,
+      touchMultiplier: 0.9,
+      anchors: true,
+      virtualScroll: (data) => {
+        const limit = window.innerHeight * 0.22;
+        data.deltaY = Math.max(-limit, Math.min(limit, data.deltaY));
+        return true;
+      },
+    });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
